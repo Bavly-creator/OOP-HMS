@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Patient Dashboard | MediCare Hospital</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root { --brand:#02b4e8; --ink:#132336; --muted:#5c768d; --bg:#f6fbff; --card:#fff; --ring:#d9eff7; --ok:#16a34a; --warn:#f59e0b; }
+    *{ box-sizing:border-box; }
+    body{ margin:0; font-family:'Inter',Arial,sans-serif; color:var(--ink); background: linear-gradient(180deg,#f8fbfd 0%,#f3f9fd 35%,#eef7fc 100%);}    
+    .container{ max-width:1120px; margin:32px auto 80px; padding:0 24px; }
+    .header-card{ background:var(--card); border-radius:18px; box-shadow:0 6px 20px #e3eefa88; padding:20px 22px; display:flex; align-items:center; justify-content:space-between; }
+    .title-wrap{ display:flex; align-items:center; }
+    .badge{ width:64px; height:64px; border-radius:18px; background: radial-gradient(circle at 30% 30%, #f2fbff, #e6f7ff); display:flex; align-items:center; justify-content:center; margin-right:16px; box-shadow: 0 10px 24px rgba(2,180,232,.22), inset 0 0 0 8px #f8fcff; border:1px solid var(--ring); }
+    .badge svg{ width:32px; height:32px; }
+    .title{ font-size:1.9rem; font-weight:800; margin:0; }
+    .subtitle{ color:#6b8096; font-size:.95rem; margin-top:4px; }
+    .logout{ display:inline-flex; align-items:center; gap:8px; background:#eef7fb; color:#1cb6e0; border:1px solid #d9eff7; border-radius:10px; padding:10px 14px; text-decoration:none; font-weight:700; }
+
+    .section{ margin-top:24px; }
+    .card{ background:#fff; border-radius:14px; box-shadow:0 2px 10px #e3eefa99; padding:18px 20px; }
+
+    /* Info grid */
+    .info-grid{ display:grid; grid-template-columns: 1fr 1fr; gap:18px; }
+    .info-title{ font-weight:800; margin-bottom:12px; }
+    .muted{ color:#6b8096; margin-top:4px; }
+
+    /* History */
+    .history-card{ margin-top:14px; border-radius:14px; border:1px solid #e7eff7; box-shadow:0 2px 10px #e3eefa66; padding:0; overflow:hidden; }
+    .hist-head{ display:flex; align-items:center; justify-content:space-between; padding:16px 18px; }
+    .hist-left{ display:flex; align-items:center; gap:12px; }
+    .icon{ width:40px; height:40px; border-radius:12px; background:#eaf9ef; display:flex; align-items:center; justify-content:center; border:1px solid #d9f2e0; }
+    .icon svg{ width:22px; height:22px; color:#16a34a; }
+    .doc-line{ font-weight:800; }
+    .meta{ color:#6b8096; font-size:.95rem; margin-top:2px; }
+    .pill{ background:#eafaf0; border:1px solid #d5f0dd; color:#166534; border-radius:999px; padding:8px 12px; font-weight:800; font-size:.8rem; }
+    .pill.pending{ background:#fff7ed; border-color:#fde68a; color:#92400e; }
+    .pill.returning{ background:#e0f2fe; border-color:#bae6fd; color:#0369a1; }
+
+    .details{ padding:18px; background:#f3f8fc; border-top:1px solid #e7eff7; }
+    .detail-title{ font-weight:800; margin-top:10px; color:#132336; }
+    .medical-record{ background:#fff; border:1px solid #e7eff7; border-radius:10px; padding:16px; margin:12px 0; }
+    .record-header{ display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+    .record-date{ color:#6b8096; font-weight:600; }
+    .record-doctor{ color:#1b6b86; font-weight:700; }
+    .record-section{ margin:10px 0; }
+    .record-label{ font-weight:700; color:#374151; margin-bottom:4px; }
+    .record-value{ color:#4b5563; line-height:1.5; }
+    .note{ background:#fff7ed; border:1px solid #fde68a; color:#92400e; border-radius:10px; padding:14px; text-align:center; font-weight:700; }
+
+    /* Statistics */
+    .stats-grid{ display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:16px; margin-bottom:20px; }
+    .stat-card{ background:#fff; border-radius:12px; padding:16px; text-align:center; border:1px solid #e7eff7; }
+    .stat-number{ font-size:2rem; font-weight:800; color:#02b4e8; margin-bottom:8px; }
+    .stat-label{ color:#6b8096; font-weight:600; }
+
+    /* Timeline */
+    .timeline{ position:relative; margin:20px 0; }
+    .timeline::before{ content:''; position:absolute; left:20px; top:0; bottom:0; width:2px; background:#e7eff7; }
+    .timeline-item{ position:relative; margin-bottom:20px; padding-left:50px; }
+    .timeline-dot{ position:absolute; left:12px; top:8px; width:16px; height:16px; border-radius:50%; background:#02b4e8; border:3px solid #fff; box-shadow:0 0 0 2px #02b4e8; }
+    .timeline-date{ font-weight:600; color:#6b8096; font-size:0.9rem; }
+    .timeline-content{ background:#fff; border:1px solid #e7eff7; border-radius:10px; padding:12px; margin-top:4px; }
+
+    @media(max-width:760px){ 
+      .info-grid{ grid-template-columns:1fr; }
+      .stats-grid{ grid-template-columns: 1fr 1fr; }
+      .hist-head{ flex-direction:column; align-items:flex-start; gap:12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header-card">
+      <div class="title-wrap">
+        <div class="badge"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3" stroke="#02b4e8" stroke-width="2"/><path d="M6 18c1.5-3 10.5-3 12 0" stroke="#02b4e8" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <div>
+          <h1 class="title">Welcome, <span id="pname">—</span>!</h1>
+          <div class="subtitle">Patient Portal - Your Medical History</div>
+        </div>
+      </div>
+      <a class="logout" href="index.html">Logout</a>
+    </div>
+
+    <div class="section">
+      <div class="card">
+        <div class="info-title">Your Information</div>
+        <div class="info-grid">
+          <div>
+            <div class="muted">Phone Number</div>
+            <div id="pphone">—</div>
+            <div class="muted" style="margin-top:12px;">Age</div>
+            <div id="page">—</div>
+          </div>
+          <div>
+            <div class="muted">Date of Birth</div>
+            <div id="pdob">—</div>
+            <div class="muted" style="margin-top:12px;">National ID</div>
+            <div id="pnid">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Statistics Section -->
+    <div class="section">
+      <div class="info-title" style="display:flex; align-items:center; gap:10px;">
+        <svg viewBox="0 0 24 24" fill="none" style="width:22px;height:22px;">
+          <path d="M9 19v-6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2Zm0 0V9a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v10m-6 0a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2m0 0V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2Z" stroke="#1b6b86" stroke-width="2"/>
+        </svg>
+        Your Medical Statistics
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-number" id="total-visits">0</div>
+          <div class="stat-label">Total Visits</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="completed-visits">0</div>
+          <div class="stat-label">Completed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="scheduled-visits">0</div>
+          <div class="stat-label">Scheduled</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="medical-records-count">0</div>
+          <div class="stat-label">Medical Records</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="info-title" style="display:flex; align-items:center; gap:10px; justify-content:space-between;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <svg viewBox="0 0 24 24" fill="none" style="width:22px;height:22px;">
+            <rect x="4" y="6" width="16" height="12" rx="3" stroke="#1b6b86" stroke-width="2"/>
+          </svg>
+          Your Complete Medical History
+        </div>
+        <button id="patient-refresh-btn" style="display:inline-flex; align-items:center; gap:8px; background:#02b4e8; color:#fff; border:none; border-radius:10px; padding:8px 12px; font-weight:700; box-shadow:0 8px 18px rgba(2,180,232,.25); cursor:pointer; font-family:inherit;">
+          <svg viewBox="0 0 24 24" fill="none" width="16" height="16">
+            <path d="M23 4v6h-6M1 20v-6h6" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Refresh
+        </button>
+      </div>
+      <div id="history"></div>
+    </div>
+
+    <!-- Medical Timeline -->
+    <div class="section">
+      <div class="info-title" style="display:flex; align-items:center; gap:10px;">
+        <svg viewBox="0 0 24 24" fill="none" style="width:22px;height:22px;">
+          <circle cx="12" cy="12" r="10" stroke="#1b6b86" stroke-width="2"/>
+          <path d="M12 6v6l4 2" stroke="#1b6b86" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        Medical Timeline
+      </div>
+      <div class="timeline" id="medical-timeline"></div>
+    </div>
+  </div>
+
+  <!-- Add Scripts -->
+  <script src="js/system.js"></script>
+  <script src="js/dashboards.js"></script>
+
+  <script>
+    // Enhanced Patient Dashboard with Complete History
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('Enhanced Patient Dashboard loaded');
+      const system = window.hospitalSystem;
+      
+      if (!system) {
+        console.error('Hospital system not found');
+        return;
+      }
+
+      // Check authentication
+      const currentUser = system.getCurrentUser();
+      if (!currentUser || currentUser.type !== 'patient') {
+        window.location.href = 'patient-login.html';
+        return;
+      }
+      
+      const patient = system.getPatientById(currentUser.data.id);
+      
+      if (!patient) {
+        console.error('Patient profile not found');
+        return;
+      }
+      
+      // Display patient information
+      document.getElementById('pname').textContent = patient.name;
+      document.getElementById('pphone').textContent = patient.phone;
+      document.getElementById('page').textContent = `${patient.age} years`;
+      document.getElementById('pdob').textContent = patient.dateOfBirth;
+      document.getElementById('pnid').textContent = patient.nationalId;
+      
+      // Load complete history with statistics
+      loadCompleteHistory(patient);
+
+      // If any cancelled appointments exist, show a banner to revisit
+      const hasCancelled = system.getAppointmentsByPatient(patient.id).some(a => a.status === 'cancelled');
+      if (hasCancelled) {
+        showPatientNotification('One or more appointments were cancelled. Please visit the hospital to register again.', 'warning');
+      }
+
+      // Show any unread notifications
+      const notes = system.getPatientNotifications(patient.id) || [];
+      const unread = notes.filter(n => !n.read);
+      if (unread.length) {
+        unread.forEach(n => {
+          const msg = n.type === 'cancelled' ? n.message : (n.message || 'You have a new notification');
+          showPatientNotification(msg, n.type === 'cancelled' ? 'warning' : 'info');
+        });
+        // Mark as read after showing
+        system.markPatientNotificationsRead(patient.id);
+      }
+
+      // Manual refresh button
+      const refreshBtn = document.getElementById('patient-refresh-btn');
+      if (refreshBtn) {
+        refreshBtn.addEventListener('click', () => {
+          loadCompleteHistory(patient);
+          showPatientNotification('History refreshed', 'info');
+        });
+      }
+    });
+
+    function loadCompleteHistory(patient) {
+      const system = window.hospitalSystem;
+      const appointments = system.getAppointmentsByPatient(patient.id);
+      const medicalRecords = system.getMedicalRecordsByPatient(patient.id);
+      
+      console.log('Patient appointments:', appointments);
+      console.log('Patient medical records:', medicalRecords);
+      
+      // Calculate statistics
+      const totalVisits = appointments.length;
+      const completedVisits = appointments.filter(apt => apt.status === 'completed').length;
+      const scheduledVisits = appointments.filter(apt => apt.status === 'scheduled').length;
+      const medicalRecordsCount = medicalRecords.length;
+      
+      // Update statistics
+      document.getElementById('total-visits').textContent = totalVisits;
+      document.getElementById('completed-visits').textContent = completedVisits;
+      document.getElementById('scheduled-visits').textContent = scheduledVisits;
+      document.getElementById('medical-records-count').textContent = medicalRecordsCount;
+      
+      const historyDiv = document.getElementById('history');
+      const timelineDiv = document.getElementById('medical-timeline');
+      
+      if (appointments.length === 0) {
+        historyDiv.innerHTML = `
+          <div class="history-card">
+            <div class="note">No medical history available yet. Schedule your first appointment to get started.</div>
+          </div>`;
+        timelineDiv.innerHTML = '<div class="note" style="margin:20px 0;">No medical timeline available.</div>';
+        return;
+      }
+      
+      // Sort appointments by chosen appointment date (newest first)
+      const sortedAppointments = [...appointments].sort((a, b) => 
+        new Date(b.appointmentDate || b.createdAt) - new Date(a.appointmentDate || a.createdAt)
+      );
+      
+      // Generate history cards
+      historyDiv.innerHTML = sortedAppointments.map(apt => {
+        const record = medicalRecords.find(r => r.appointmentId === apt.id);
+        const appointmentDate = new Date(apt.appointmentDate || apt.createdAt).toLocaleDateString();
+        const doctorName = apt.doctor?.name || 'Unknown Doctor';
+        const clinic = apt.clinic || 'Unknown Clinic';
+        const schedule = apt.schedule ? `${apt.schedule.day} at ${apt.schedule.startTime}` : 'Unknown Schedule';
+        
+        // Check if this is a returning patient visit
+        const isReturningPatient = sortedAppointments.filter(a => 
+          new Date(a.appointmentDate || a.createdAt) < new Date(apt.appointmentDate || apt.createdAt)
+        ).length > 0;
+        
+        return `
+          <div class="history-card">
+            <div class="hist-head">
+              <div class="hist-left">
+                <div class="icon">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2"/>
+                    <path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="doc-line">${doctorName}</div>
+                  <div class="meta">${clinic} • ${schedule}</div>
+                  <div class="meta">Appointment Date: ${appointmentDate}</div>
+                  ${isReturningPatient ? '<div class="meta" style="color:#0369a1; font-weight:600;">Follow-up Visit</div>' : ''}
+                </div>
+              </div>
+              <div class="pill ${apt.status === 'scheduled' ? 'pending' : apt.status === 'cancelled' ? 'pending' : isReturningPatient ? 'returning' : ''}">
+                ${apt.status === 'scheduled' ? 'Scheduled' : apt.status === 'cancelled' ? 'Cancelled' : isReturningPatient ? 'Follow-up' : 'Completed'}
+              </div>
+            </div>
+            <div class="details">
+              <div><strong>Checkup Type:</strong> ${apt.checkupType}</div>
+              ${record ? renderMedicalRecord(record, apt.doctor) : 
+                apt.status === 'scheduled' ? 
+                  '<div style="margin-top: 12px; color: #f59e0b; font-weight: 600; background: #fff7ed; padding: 12px; border-radius: 8px; border: 1px solid #fed7aa;">Appointment scheduled - awaiting doctor visit</div>' : 
+                apt.status === 'cancelled' ?
+                  '<div style="margin-top: 12px; color: #b91c1c; font-weight: 700; background: #fee2e2; padding: 12px; border-radius: 8px; border: 1px solid #fecaca;">This appointment was cancelled. Please visit the hospital to register again.</div>' :
+                  '<div style="margin-top: 12px; color: #6b7280; background: #f3f4f6; padding: 12px; border-radius: 8px; border: 1px solid #d1d5db;">No medical record available for this visit</div>'}
+            </div>
+          </div>
+        `;
+      }).join('');
+      
+      // Generate timeline (oldest first) using chosen appointment date
+      const sortedForTimeline = [...appointments].sort((a, b) => 
+        new Date(a.appointmentDate || a.createdAt) - new Date(b.appointmentDate || b.createdAt)
+      );
+      
+      timelineDiv.innerHTML = sortedForTimeline.map(apt => {
+        const record = medicalRecords.find(r => r.appointmentId === apt.id);
+        const appointmentDate = new Date(apt.appointmentDate || apt.createdAt).toLocaleDateString('en-US', { 
+          year: 'numeric', 
+          month: 'short', 
+          day: 'numeric' 
+        });
+        const doctorName = apt.doctor?.name || 'Unknown Doctor';
+        
+        return `
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-date">${appointmentDate}</div>
+            <div class="timeline-content">
+              <strong>${apt.clinic}</strong> - Dr. ${doctorName}
+              <div style="margin-top: 8px; font-size: 0.9rem; color: #6b7280;">
+                ${apt.checkupType} • ${apt.status === 'completed' ? 'Completed' : apt.status === 'cancelled' ? 'Cancelled' : 'Scheduled'}
+              </div>
+              ${record ? `
+                <div style="margin-top: 8px; font-size: 0.85rem;">
+                  <div><strong>Diagnosis:</strong> ${record.diagnosis}</div>
+                  ${record.medications ? `<div><strong>Medications:</strong> ${record.medications}</div>` : ''}
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderMedicalRecord(record, doctor) {
+      const recordDate = new Date(record.date).toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+      
+      return `
+        <div class="medical-record">
+          <div class="record-header">
+            <div class="record-date">Medical Record - ${recordDate}</div>
+            <div class="record-doctor">Dr. ${doctor?.name || 'Unknown'}</div>
+          </div>
+          
+          <div class="record-section">
+            <div class="record-label">Diagnosis</div>
+            <div class="record-value">${record.diagnosis || 'No diagnosis recorded'}</div>
+          </div>
+          
+          <div class="record-section">
+            <div class="record-label">Medications Prescribed</div>
+            <div class="record-value">${record.medications || 'No medications prescribed'}</div>
+          </div>
+          
+          ${record.procedures ? `
+            <div class="record-section">
+              <div class="record-label">Procedures & Treatment</div>
+              <div class="record-value">${record.procedures}</div>
+            </div>
+          ` : ''}
+          
+          <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #e7eff7; font-size: 0.85rem; color: #6b7280;">
+            Record created on ${new Date(record.date).toLocaleDateString()}
+          </div>
+        </div>
+      `;
+    }
+
+    // Add notification function for patient dashboard
+    function showPatientNotification(message, type = 'info') {
+      const notification = document.createElement('div');
+      notification.className = `notification ${type}`;
+      notification.innerHTML = `
+        <div class="notification-content">
+          <span class="notification-icon">${type === 'success' ? '✓' : type === 'error' ? '✗' : 'ℹ'}</span>
+          <span class="notification-text">${message}</span>
+        </div>
+      `;
+      
+      // Add styles if not already added
+      if (!document.getElementById('patient-notification-styles')) {
+        const styles = document.createElement('style');
+        styles.id = 'patient-notification-styles';
+        styles.textContent = `
+          .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            z-index: 10000;
+            animation: slideIn 0.3s ease, slideOut 0.3s ease 2.7s;
+            max-width: 300px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+          }
+          .notification.success { background: linear-gradient(135deg, #10b981, #059669); }
+          .notification.error { background: linear-gradient(135deg, #ef4444, #dc2626); }
+          .notification.warning { background: linear-gradient(135deg, #f59e0b, #d97706); }
+          .notification.info { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+          .notification-content {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+          }
+          .notification-icon {
+            font-size: 18px;
+            font-weight: bold;
+          }
+          @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+          }
+          @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+          }
+        `;
+        document.head.appendChild(styles);
+      }
+      
+      document.body.appendChild(notification);
+      
+      setTimeout(() => {
+        if (notification.parentNode) {
+          notification.parentNode.removeChild(notification);
+        }
+      }, 3000);
+    }
+
+    // Make function globally available
+    window.showPatientNotification = showPatientNotification;
+  </script>
+</body>
+</html>

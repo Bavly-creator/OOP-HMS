@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>MediCare Hospital | Quality Healthcare for Everyone</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Inter', Arial, sans-serif;
+      background: #f8fbfd;
+      color: #222;
+      min-height: 100vh;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      padding: 32px 24px 0 48px;
+    }
+    .header-icon {
+      background: #2ec4f1;
+      border-radius: 7px;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 16px;
+    }
+    .header-icon svg {
+      width: 28px;
+      height: 28px;
+      display: block;
+    }
+    .logo-title {
+      font-weight: 700;
+      font-size: 1.18rem;
+      letter-spacing: 1px;
+    }
+    .logo-desc {
+      display: block;
+      font-size: 0.93rem;
+      color: #999;
+    }
+    .intro {
+      text-align: center;
+      margin-top: 55px;
+      margin-bottom: 18px;
+    }
+    .intro .advanced-badge {
+      display: inline-block;
+      background: #eafaff;
+      color: #1cb6e0;
+      font-weight: 600;
+      border-radius: 12px;
+      padding: 6px 20px;
+      font-size: 1.05em;
+      letter-spacing: 0.6px;
+      margin-bottom: 16px;
+    }
+    .intro h1 {
+      margin: 0 0 12px 0;
+      font-size: 2.4rem;
+      font-weight: 800;
+    }
+    .intro p {
+      font-size: 1.25rem;
+      color: #5c768d;
+      margin: 0 auto;
+      max-width: 720px;
+    }
+    .panels-wrap {
+      display: flex;
+      flex-direction: column;
+      margin-top: 48px;
+      margin-bottom: 40px;
+      width: 828px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .panels-row {
+      display: flex;
+      flex-direction: row;
+      gap: 24px;
+      justify-content: flex-start;
+    }
+    .panels-row.second {
+      margin-top: 22px;
+    }
+    .panel-btn {
+      background: #fff;
+      border-radius: 12px;
+      border: none;
+      box-shadow: 0 2px 8px 0 #e3eefa66;
+      padding: 36px 30px 24px 30px;
+      width: 260px;
+      min-height: 120px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: start;
+      cursor: pointer;
+      transition: box-shadow 0.2s, transform 0.2s;
+      text-decoration: none;
+      color: inherit;
+    }
+    .panel-btn:hover {
+      box-shadow: 0 8px 16px #87cefa44;
+      transform: translateY(-2px) scale(1.03);
+    }
+    .panel-icon {
+      background: radial-gradient( circle at 30% 30%, #f2fbff, #e6f7ff );
+      border-radius: 50%;
+      width: 56px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 18px rgba(66, 201, 239, 0.18), inset 0 0 0 6px #f8fcff;
+      border: 1px solid #d9eff7;
+    }
+    .panel-icon svg {
+      width: 28px;
+      height: 28px;
+      display: block;
+    }
+    .panel-title {
+      font-weight: 700;
+      font-size: 1.25rem;
+      margin-bottom: 10px;
+    }
+    .panel-desc {
+      color: #789;
+      font-size: 1.08rem;
+      line-height: 1.5;
+    }
+    .services-title {
+      text-align: center;
+      margin-top: 80px;
+      font-weight: 700;
+      font-size: 1.8rem;
+      color: #333;
+      margin-bottom: 26px;
+      letter-spacing: 1px;
+    }
+    .services-list {
+      display: flex;
+      justify-content: center;
+      gap: 80px;
+      margin-bottom: 55px;
+    }
+    .service-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      max-width: 220px;
+    }
+    .service-icon {
+      width: 56px;
+      height: 56px;
+      background: radial-gradient( circle at 30% 30%, #f2fbff, #e6f7ff );
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 18px rgba(66, 201, 239, 0.16), inset 0 0 0 6px #f8fcff;
+      border: 1px solid #d9eff7;
+    }
+    .service-icon svg {
+      width: 28px;
+      height: 28px;
+      display: block;
+    }
+    .service-title {
+      font-weight: 700;
+      font-size: 1.25rem;
+      margin-bottom: 6px;
+    }
+    .service-desc {
+      color: #789;
+      font-size: 1.08rem;
+      line-height: 1.5;
+    }
+    @media (max-width: 900px) {
+      .panels-row, .services-list { flex-direction: column; gap: 16px; }
+      .panels-wrap { width: 100%; padding: 0 20px; }
+      .panel-btn { width: 100%; }
+      .service-item { max-width: 100%; }
+      .header {padding-left: 20px;}
+    }
+    .footer {
+      background: #2ec4f1;
+      color: #fff;
+      text-align: center;
+      padding: 18px 20px 26px 20px;
+      margin-top: 60px;
+    }
+    .footer .footer-copy {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .footer .footer-tagline {
+      font-size: 1.08rem;
+    }
+    @media (max-width: 900px) {
+      .footer { padding: 16px 16px 22px 16px; }
+      .footer .footer-copy { font-size: 1rem; }
+      .footer .footer-tagline { font-size: 1.02rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="header-icon">
+      <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="7" width="18" height="14" rx="3" fill="#fff"/><path d="M8 7V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3" stroke="#2ec4f1" stroke-width="2"/><rect x="8" y="11" width="2" height="2" rx="1" fill="#2ec4f1"/><rect x="14" y="11" width="2" height="2" rx="1" fill="#2ec4f1"/><rect x="11" y="15" width="2" height="2" rx="1" fill="#2ec4f1"/></svg>
+    </div>
+    <div>
+      <span class="logo-title">MediCare Hospital</span>
+      <span class="logo-desc">Quality Healthcare for Everyone</span>
+    </div>
+  </div>
+  <div class="intro">
+    <div class="advanced-badge">🩺 We care for you</div>
+    <h1>Welcome to MediCare Hospital</h1>
+    <p>
+      Our state-of-the-art hospital provides comprehensive healthcare services with a focus on patient care, modern technology, and experienced medical professionals.
+    </p>
+  </div>
+  <div class="panels-wrap">
+    <div class="panels-row">
+      <a class="panel-btn" href="doctor-login.html">
+        <div class="panel-icon">
+          <svg viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="8" r="3" stroke="#1cb6e0" stroke-width="2" />
+            <path d="M6 18c1.5-3 10.5-3 12 0" stroke="#1cb6e0" stroke-width="2" stroke-linecap="round" />
+            <path d="M5 9h3M6.5 7.5v3" stroke="#1cb6e0" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div class="panel-title">Doctor Portal</div>
+        <div class="panel-desc">Access patient records, manage appointments, and provide diagnoses</div>
+      </a>
+      <a class="panel-btn" href="receptionist-login.html">
+        <div class="panel-icon">
+          <svg viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="9" r="3" stroke="#1cb6e0" stroke-width="2" />
+            <path d="M6 14a6 6 0 0 1 12 0" stroke="#1cb6e0" stroke-width="2" stroke-linecap="round" />
+            <path d="M18 12l2 1v2" stroke="#1cb6e0" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div class="panel-title">Receptionist Portal</div>
+        <div class="panel-desc">Register patients, manage check-ins, and print receipts</div>
+      </a>
+      <a class="panel-btn" href="patient-login.html">
+        <div class="panel-icon">
+          <svg viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="8" r="3" stroke="#1cb6e0" stroke-width="2" />
+            <path d="M6 18c1.5-3 10.5-3 12 0" stroke="#1cb6e0" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div class="panel-title">Patient Portal</div>
+        <div class="panel-desc">View your medical history and upcoming appointments</div>
+      </a>
+    </div>
+    <div class="panels-row second">
+      <a class="panel-btn" href="it-login.html">
+        <div class="panel-icon">
+          <svg viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="3" stroke="#1cb6e0" stroke-width="2" />
+            <path d="M12 7v2M12 15v2M7 12h2M15 12h2M9 9l1 1M15 15l1 1M15 9l-1 1M9 15l-1 1" stroke="#1cb6e0" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div class="panel-title">IT Management</div>
+        <div class="panel-desc">Manage system users, doctors, and staff members</div>
+      </a>
+      <a class="panel-btn" href="appointments.html">
+        <div class="panel-icon">
+          <svg viewBox="0 0 24 24" fill="none">
+            <rect x="5" y="7" width="14" height="12" rx="2" stroke="#1cb6e0" stroke-width="2" />
+            <path d="M8 5v4M16 5v4" stroke="#1cb6e0" stroke-width="2" stroke-linecap="round" />
+            <path d="M7 11h10" stroke="#1cb6e0" stroke-width="2" stroke-linecap="round" />
+            <circle cx="9" cy="14" r="1" fill="#1cb6e0" />
+            <circle cx="12" cy="14" r="1" fill="#1cb6e0" />
+            <circle cx="15" cy="14" r="1" fill="#1cb6e0" />
+          </svg>
+        </div>
+        <div class="panel-title">Appointments</div>
+        <div class="panel-desc">View available doctors and schedule your appointment by clinic, doctor, or date</div>
+      </a>
+    </div>
+  </div>
+  <div class="services-title">Our Services</div>
+  <div class="services-list">
+    <div class="service-item">
+      <div class="service-icon">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="8" stroke="#1cb6e0" stroke-width="2" />
+          <path d="M12 8v8M8 12h8" stroke="#1cb6e0" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      </div>
+      <div class="service-title">Expert Doctors</div>
+      <div class="service-desc">Experienced medical professionals across all specializations</div>
+    </div>
+    <div class="service-item">
+      <div class="service-icon">
+        <svg viewBox="0 0 24 24" fill="none">
+          <rect x="6" y="7" width="12" height="10" rx="2" stroke="#1cb6e0" stroke-width="2" />
+          <path d="M12 7V5" stroke="#1cb6e0" stroke-width="2" stroke-linecap="round" />
+          <rect x="9" y="10" width="2" height="2" rx="1" stroke="#1cb6e0" stroke-width="2" />
+          <rect x="13" y="10" width="2" height="2" rx="1" stroke="#1cb6e0" stroke-width="2" />
+          <rect x="11" y="13" width="2" height="2" rx="1" stroke="#1cb6e0" stroke-width="2" />
+        </svg>
+      </div>
+      <div class="service-title">Modern Facilities</div>
+      <div class="service-desc">State-of-the-art equipment and comfortable environment</div>
+    </div>
+    <div class="service-item">
+      <div class="service-icon">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="7" stroke="#1cb6e0" stroke-width="2" />
+          <path d="M12 9v3l2 1" stroke="#1cb6e0" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      </div>
+      <div class="service-title">24/7 Service</div>
+      <div class="service-desc">Round-the-clock medical care and emergency services</div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-copy">© 2025 MediCare Hospital. All rights reserved.</div>
+    <div class="footer-tagline">Quality Healthcare • Professional Service • Patient First</div>
+  </div>
+</body>
+</html>

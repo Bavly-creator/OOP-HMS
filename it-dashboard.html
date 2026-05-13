@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>IT Management Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        :root {
+            --brand:#02b4e8; --brand-dark:#079bd0; --ink:#132336; --muted:#5c768d; --bg:#f6fbff; --card:#fff;
+            --ring:#d9eff7; --badge:#e6f7ff; --danger:#ef4444; --success:#10b981;
+        }
+        * { box-sizing: border-box; }
+        body { margin:0; font-family:'Inter', Arial, sans-serif; color:var(--ink);
+            background: linear-gradient(180deg, #f8fbfd 0%, #f3f9fd 35%, #eef7fc 100%);
+        }
+        .container { max-width: 1120px; margin: 32px auto 80px; padding: 0 24px; }
+
+        .header-card { background: var(--card); border-radius: 18px; box-shadow: 0 6px 20px #e3eefa88; padding: 20px 22px; display:flex; align-items:center; justify-content:space-between; }
+        .title-wrap { display:flex; align-items:center; }
+        .icon-badge { width:64px; height:64px; border-radius:18px; background: radial-gradient(circle at 30% 30%, #f2fbff, var(--badge)); display:flex; align-items:center; justify-content:center; margin-right:16px; box-shadow: 0 10px 24px rgba(2,180,232,.22), inset 0 0 0 8px #f8fcff; border:1px solid var(--ring); }
+        .icon-badge svg { width:32px; height:32px; }
+        .header-title { font-size: 1.9rem; font-weight: 800; margin:0; }
+        .header-desc { color: #6b8096; font-size: 1rem; margin-top: 4px; }
+        .logout-btn { display:inline-flex; align-items:center; gap:8px; background:#eef7fb; color:#1cb6e0; border:1px solid #d9eff7; border-radius:10px; padding:10px 14px; text-decoration:none; font-weight:700; }
+
+        .section { margin-top: 28px; }
+        .section-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+        .section-title { display:flex; align-items:center; gap:10px; font-size: 1.25rem; font-weight:800; }
+        .section-title svg { width:22px; height:22px; }
+        .actions { display:flex; gap:14px; }
+        .btn { display:inline-flex; align-items:center; gap:8px; background:var(--brand); color:#fff; border:none; border-radius:12px; padding:10px 16px; text-decoration:none; font-weight:700; box-shadow:0 10px 20px rgba(2,180,232,.25); }
+        .btn.secondary { background:#00b4e8; }
+        .btn svg { width:18px; height:18px; }
+
+        .list { display:flex; flex-direction:column; gap:18px; }
+        .card { background:var(--card); border-radius:14px; box-shadow:0 2px 10px #e3eefa99; padding:18px 20px; display:flex; justify-content:space-between; align-items:flex-start; }
+        .card-left { display:flex; align-items:flex-start; gap:14px; flex:1; }
+        .avatar { width:48px; height:48px; border-radius:14px; background: radial-gradient(circle at 30% 30%, #f2fbff, var(--badge)); display:flex; align-items:center; justify-content:center; box-shadow:0 8px 18px rgba(2,180,232,.18), inset 0 0 0 6px #f8fcff; border:1px solid var(--ring); }
+        .avatar svg { width:28px; height:28px; }
+        .name { font-weight: 800; }
+        .role { color:#6b8096; }
+        .contact { color:#4f6479; margin-top:6px; line-height:1.4; }
+        .schedule-list { margin-top:8px; display:flex; flex-wrap:wrap; gap:12px; }
+        .schedule-item { display:inline-flex; align-items:center; background:#eef7fb; border:1px solid #d9eff7; color:#1b6b86; border-radius:8px; padding:6px 10px; font-size:0.85rem; font-weight:600; }
+        .card-right { display:flex; align-items:center; gap:10px; }
+        .icon-btn { height:36px; padding:0 10px; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; text-decoration:none; font-weight:700; gap:6px; transition:all .15s ease; }
+        .edit-btn { background:#eef7fb; color:#0ea5b7; border:1px solid #d9eff7; }
+        .edit-btn:hover { background:#e6f4fa; box-shadow:0 6px 14px rgba(2,180,232,.18); transform:translateY(-1px); }
+        .schedule-btn { background:#fff7ed; color:#f59e0b; border:1px solid #fed7aa; }
+        .schedule-btn:hover { background:#fff3e3; box-shadow:0 6px 14px rgba(245,158,11,.18); transform:translateY(-1px); }
+        .trash { background:#fff1f1; color:var(--danger); border:1px solid #ffd6d6; }
+        .trash:hover { background:#ffe9e9; box-shadow:0 6px 14px rgba(239,68,68,.18); transform:translateY(-1px); }
+        .icon-btn svg { width:18px; height:18px; }
+        .schedule-item button.icon-btn { margin-left:8px; padding:0 10px; }
+
+        .empty { background:var(--card); border-radius:14px; box-shadow:0 2px 10px #e3eefa66; padding:20px; display:flex; align-items:center; justify-content:space-between; }
+        .empty .msg { color:#6b8096; }
+
+        .modal { position: fixed; inset: 0; background: rgba(19,35,54,.6); display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition: opacity .2s; z-index: 1000; }
+        .modal:target { opacity:1; pointer-events:auto; }
+        .dialog { width: 680px; max-width: calc(100% - 40px); background:#fff; border-radius:14px; box-shadow:0 20px 40px rgba(0,0,0,.25); padding:18px 18px 22px; position:relative; }
+        .dialog h3 { margin:4px 0 10px; font-size:1.2rem; font-weight:800; }
+        .close { position:absolute; right:12px; top:12px; text-decoration:none; color:#7a8a9a; font-weight:800; font-size:20px; }
+        .form-row { margin:10px 0; }
+        .form-row label { display:block; font-weight:700; margin-bottom:6px; }
+        .form-row input, .form-row select { width:100%; padding:12px 14px; border-radius:12px; border:1px solid #dfe7f1; background:#fcfeff; font-size:1rem; outline:none; }
+        .time-inputs { display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+        .dialog .cta { margin-top:14px; display:flex; gap:12px; }
+        .btn-primary { background:var(--brand); color:#fff; border:none; border-radius:12px; padding:12px 16px; font-weight:700; cursor:pointer; }
+        .btn-link { background:#eef7fb; color:#1cb6e0; border:none; border-radius:12px; padding:12px 16px; font-weight:700; text-decoration:none; display:inline-block; }
+
+        @media (max-width: 760px) {
+            .actions { flex-wrap:wrap; }
+            .dialog { width: 560px; }
+            .time-inputs { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-card">
+            <div class="title-wrap">
+                <div class="icon-badge">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <circle cx="12" cy="12" r="8" stroke="#079bd0" stroke-width="2" />
+                        <path d="M12 9v3l2 1M9 7h3" stroke="#079bd0" stroke-width="2" stroke-linecap="round" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="header-title">IT Management Dashboard</h1>
+                    <div class="header-desc">Manage doctors and staff members</div>
+                </div>
+            </div>
+            <a class="logout-btn" href="index.html">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M8 12h8M5 7h4M5 17h4" stroke="#1cb6e0" stroke-width="2" stroke-linecap="round"/></svg>
+                Logout
+            </a>
+        </div>
+
+        <!-- Doctors Section -->
+        <div class="section">
+            <div class="section-head">
+                <div class="section-title">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M6 18c1.5-3 10.5-3 12 0" stroke="#1b6b86" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="8" r="3" stroke="#1b6b86" stroke-width="2"/></svg>
+                    Doctors
+                </div>
+                <div class="actions">
+                    <a class="btn" href="#add-doctor">
+                        <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+                        Add Doctor
+                    </a>
+                    <a class="btn secondary" href="#add-schedule">
+                        <svg viewBox="0 0 24 24" fill="none"><path d="M7 4v4M17 4v4M5 9h14" stroke="#fff" stroke-width="2" stroke-linecap="round"/><rect x="5" y="9" width="14" height="10" rx="2" stroke="#fff" stroke-width="2"/></svg>
+                        Add Schedule
+                    </a>
+                </div>
+            </div>
+            <div class="list" id="doctors-list"></div>
+        </div>
+
+        <!-- Receptionists Section -->
+        <div class="section">
+            <div class="section-head">
+                <div class="section-title">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M6 18c1.5-3 10.5-3 12 0" stroke="#1b6b86" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="9" r="3" stroke="#1b6b86" stroke-width="2"/></svg>
+                    Receptionists
+                </div>
+                <div class="actions">
+                    <a class="btn" href="#add-receptionist">
+                        <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+                        Add Receptionist
+                    </a>
+                </div>
+            </div>
+            <div class="list" id="receptionists-list"></div>
+        </div>
+    </div>
+
+    <!-- Add Doctor Modal -->
+    <div id="add-doctor" class="modal">
+        <div class="dialog">
+            <a class="close" href="#">×</a>
+            <h3>Add New Doctor</h3>
+            <form id="form-add-doctor">
+                <div class="form-row">
+                    <label for="doc-name">Name</label>
+                    <input id="doc-name" type="text" required>
+                </div>
+                <div class="form-row">
+                    <label for="doc-email">Email</label>
+                    <input id="doc-email" type="email" required pattern="^[^\s@]+@medicare\.com$" title="Use an @medicare.com email">
+                </div>
+                <div class="form-row">
+                    <label for="doc-phone">Phone</label>
+                    <input id="doc-phone" type="tel" required>
+                </div>
+                <div class="form-row">
+                    <label for="doc-pass">Password</label>
+                    <input id="doc-pass" type="password" required>
+                </div>
+                <div class="form-row">
+                    <label for="doc-spec">Specialization</label>
+                    <select id="doc-spec" required>
+                        <option value="">Select specialization</option>
+                        <option>Cardiology</option>
+                        <option>Dermatology</option>
+                        <option>Neurology</option>
+                        <option>Orthopedics</option>
+                        <option>Pediatrics</option>
+                        <option>General Surgery</option>
+                        <option>Internal Medicine</option>
+                        <option>Obstetrics & Gynecology</option>
+                        <option>Ophthalmology</option>
+                        <option>ENT</option>
+                        <option>Psychiatry</option>
+                        <option>Radiology</option>
+                        <option>Anesthesiology</option>
+                        <option>Urology</option>
+                        <option>Nephrology</option>
+                        <option>Endocrinology</option>
+                        <option>Gastroenterology</option>
+                        <option>Pulmonology</option>
+                        <option>Oncology</option>
+                        <option>Rheumatology</option>
+                        <option>Infectious Disease</option>
+                        <option>Family Medicine</option>
+                        <option>Emergency Medicine</option>
+                        <option>Sports Medicine</option>
+                        <option>Hematology</option>
+                        <option>Allergy & Immunology</option>
+                        <option>Geriatrics</option>
+                        <option>Pain Medicine</option>
+                    </select>
+                </div>
+                <div class="cta">
+                    <button class="btn-primary" type="submit">Add Doctor</button>
+                    <a class="btn-link" href="#">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Doctor Modal -->
+    <div id="edit-doctor" class="modal">
+        <div class="dialog">
+            <a class="close" href="#">×</a>
+            <h3>Edit Doctor</h3>
+            <form id="form-edit-doctor">
+                <input type="hidden" id="edit-doctor-id">
+                <div class="form-row">
+                    <label for="edit-doc-name">Name</label>
+                    <input id="edit-doc-name" type="text" required>
+                </div>
+                <div class="form-row">
+                    <label for="edit-doc-email">Email</label>
+                    <input id="edit-doc-email" type="email" required pattern="^[^\s@]+@medicare\.com$" title="Use an @medicare.com email">
+                </div>
+                <div class="form-row">
+                    <label for="edit-doc-phone">Phone</label>
+                    <input id="edit-doc-phone" type="tel" required>
+                </div>
+                <div class="form-row">
+                    <label for="edit-doc-spec">Specialization</label>
+                    <select id="edit-doc-spec" required>
+                        <option>Cardiology</option>
+                        <option>Dermatology</option>
+                        <option>Neurology</option>
+                        <option>Orthopedics</option>
+                        <option>Pediatrics</option>
+                        <option>General Surgery</option>
+                        <option>Internal Medicine</option>
+                        <option>Obstetrics & Gynecology</option>
+                        <option>Ophthalmology</option>
+                        <option>ENT</option>
+                        <option>Psychiatry</option>
+                        <option>Radiology</option>
+                        <option>Anesthesiology</option>
+                        <option>Urology</option>
+                        <option>Nephrology</option>
+                        <option>Endocrinology</option>
+                        <option>Gastroenterology</option>
+                        <option>Pulmonology</option>
+                        <option>Oncology</option>
+                        <option>Rheumatology</option>
+                        <option>Infectious Disease</option>
+                        <option>Family Medicine</option>
+                        <option>Emergency Medicine</option>
+                        <option>Sports Medicine</option>
+                        <option>Hematology</option>
+                        <option>Allergy & Immunology</option>
+                        <option>Geriatrics</option>
+                        <option>Pain Medicine</option>
+                    </select>
+                </div>
+                <div class="cta">
+                    <button class="btn-primary" type="submit">Update Doctor</button>
+                    <a class="btn-link" href="#">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Schedule Modal -->
+    <div id="add-schedule" class="modal">
+        <div class="dialog">
+            <a class="close" href="#">×</a>
+            <h3>Add Doctor Schedule</h3>
+            <form id="form-add-schedule">
+                <div class="form-row">
+                    <label for="sched-doctor">Doctor</label>
+                    <select id="sched-doctor" required>
+                        <option value="">Select doctor</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <label for="sched-day">Day</label>
+                    <select id="sched-day" required>
+                        <option value="">Select day</option>
+                        <option>Monday</option>
+                        <option>Tuesday</option>
+                        <option>Wednesday</option>
+                        <option>Thursday</option>
+                        <option>Friday</option>
+                        <option>Saturday</option>
+                        <option>Sunday</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <label>Time Slot</label>
+                    <div class="time-inputs">
+                        <div>
+                            <label style="font-size:0.9rem; color:#6b8096;">Start Time</label>
+                            <input id="sched-start" type="time" required>
+                        </div>
+                        <div>
+                            <label style="font-size:0.9rem; color:#6b8096;">End Time</label>
+                            <input id="sched-end" type="time" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="cta">
+                    <button class="btn-primary" type="submit">Add Schedule</button>
+                    <a class="btn-link" href="#">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Schedule Modal -->
+    <div id="edit-schedule" class="modal">
+        <div class="dialog">
+            <a class="close" href="#">×</a>
+            <h3>Edit Doctor Schedule</h3>
+            <form id="form-edit-schedule">
+                <input type="hidden" id="edit-sched-doctor">
+                <input type="hidden" id="edit-sched-orig-day">
+                <input type="hidden" id="edit-sched-orig-start">
+                <input type="hidden" id="edit-sched-orig-end">
+                <div class="form-row">
+                    <label for="edit-sched-day">Day</label>
+                    <select id="edit-sched-day" required>
+                        <option value="">Select day</option>
+                        <option>Monday</option>
+                        <option>Tuesday</option>
+                        <option>Wednesday</option>
+                        <option>Thursday</option>
+                        <option>Friday</option>
+                        <option>Saturday</option>
+                        <option>Sunday</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <label>Time Slot</label>
+                    <div class="time-inputs">
+                        <div>
+                            <label style="font-size:0.9rem; color:#6b8096;">Start Time</label>
+                            <input id="edit-sched-start" type="time" required>
+                        </div>
+                        <div>
+                            <label style="font-size:0.9rem; color:#6b8096;">End Time</label>
+                            <input id="edit-sched-end" type="time" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="cta">
+                    <button class="btn-primary" type="submit">Update Schedule</button>
+                    <a class="btn-link" href="#">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Receptionist Modal -->
+    <div id="add-receptionist" class="modal">
+        <div class="dialog">
+            <a class="close" href="#">×</a>
+            <h3>Add New Receptionist</h3>
+            <form id="form-add-receptionist">
+                <div class="form-row">
+                    <label for="recep-name">Name</label>
+                    <input id="recep-name" type="text" required>
+                </div>
+                <div class="form-row">
+                    <label for="recep-email">Email</label>
+                    <input id="recep-email" type="email" required pattern="^[^\s@]+@medicare\.com$" title="Use an @medicare.com email">
+                </div>
+                <div class="form-row">
+                    <label for="recep-phone">Phone</label>
+                    <input id="recep-phone" type="tel" required>
+                </div>
+                <div class="form-row">
+                    <label for="recep-pass">Password</label>
+                    <input id="recep-pass" type="password" required>
+                </div>
+                <div class="cta">
+                    <button class="btn-primary" type="submit">Add Receptionist</button>
+                    <a class="btn-link" href="#">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Receptionist Modal -->
+    <div id="edit-receptionist" class="modal">
+        <div class="dialog">
+            <a class="close" href="#">×</a>
+            <h3>Edit Receptionist</h3>
+            <form id="form-edit-receptionist">
+                <input type="hidden" id="edit-receptionist-id">
+                <div class="form-row">
+                    <label for="edit-recep-name">Name</label>
+                    <input id="edit-recep-name" type="text" required>
+                </div>
+                <div class="form-row">
+                    <label for="edit-recep-email">Email</label>
+                    <input id="edit-recep-email" type="email" required pattern="^[^\s@]+@medicare\.com$" title="Use an @medicare.com email">
+                </div>
+                <div class="form-row">
+                    <label for="edit-recep-phone">Phone</label>
+                    <input id="edit-recep-phone" type="tel" required>
+                </div>
+                <div class="cta">
+                    <button class="btn-primary" type="submit">Update Receptionist</button>
+                    <a class="btn-link" href="#">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/system.js"></script>
+    <script src="js/dashboards.js"></script>
+    
+</body>
+</html>

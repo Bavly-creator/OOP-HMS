@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<title>Doctor Dashboard | MediCare Hospital</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<style>
+		:root { 
+			--brand:#02b4e8; 
+			--brand-dark:#079bd0; 
+			--ink:#132336; 
+			--muted:#5c768d; 
+			--bg:#f6fbff; 
+			--card:#fff; 
+			--ring:#d9eff7; 
+			--accent:#f59e0b; 
+			--success:#10b981;
+			--danger:#ef4444;
+		}
+		* { 
+			margin: 0; 
+			padding: 0; 
+			box-sizing: border-box; 
+		}
+		body { 
+			margin:0; 
+			font-family:'Inter', Arial, sans-serif; 
+			color:var(--ink);
+			background: linear-gradient(180deg, #f8fbfd 0%, #f3f9fd 35%, #eef7fc 100%);
+			min-height: 100vh;
+		}
+		.container { 
+			max-width: 1040px; 
+			margin: 32px auto 80px; 
+			padding: 0 24px; 
+		}
+
+		/* Header */
+		.header-card { 
+			background: var(--card); 
+			border-radius: 18px; 
+			box-shadow: 0 6px 20px #e3eefa88; 
+			padding: 20px 22px; 
+			display:flex; 
+			align-items:center; 
+			justify-content:space-between; 
+		}
+		.title-wrap { 
+			display:flex; 
+			align-items:center; 
+		}
+		.icon-badge { 
+			width:64px; 
+			height:64px; 
+			border-radius:18px; 
+			background: radial-gradient(circle at 30% 30%, #f2fbff, #e6f7ff); 
+			display:flex; 
+			align-items:center; 
+			justify-content:center; 
+			margin-right:16px; 
+			box-shadow: 0 10px 24px rgba(2,180,232,.22), inset 0 0 0 8px #f8fcff; 
+			border:1px solid var(--ring); 
+		}
+		.icon-badge svg { 
+			width:32px; 
+			height:32px; 
+		}
+		.header-title { 
+			font-size: 1.9rem; 
+			font-weight: 800; 
+			margin:0; 
+		}
+		.header-desc { 
+			color: #6b8096; 
+			font-size: .95rem; 
+			margin-top: 4px; 
+		}
+		.logout-btn { 
+			display:inline-flex; 
+			align-items:center; 
+			gap:8px; 
+			background:#eef7fb; 
+			color:#1cb6e0; 
+			border:1px solid #d9eff7; 
+			border-radius:10px; 
+			padding:10px 14px; 
+			text-decoration:none; 
+			font-weight:700;
+			transition: all 0.2s;
+		}
+		.logout-btn:hover {
+			background: #e0f2fd;
+			transform: translateY(-1px);
+		}
+		.logout-btn svg { 
+			width:18px; 
+			height:18px; 
+		}
+
+		/* Section */
+		.section { 
+			margin-top: 24px; 
+		}
+		.section-head { 
+			display:flex; 
+			align-items:center; 
+			justify-content:space-between; 
+			margin-bottom:12px; 
+		}
+		.section-title { 
+			display:flex; 
+			align-items:center; 
+			gap:10px; 
+			font-size: 1.25rem; 
+			font-weight:800; 
+		}
+		.section-title svg { 
+			width:22px; 
+			height:22px; 
+		}
+
+		/* Queue */
+		.queue { 
+			background:var(--card); 
+			border-radius:14px; 
+			box-shadow:0 2px 10px #e3eefa99; 
+			padding:16px; 
+		}
+		.empty { 
+			color:#6b8096; 
+			text-align:center; 
+			padding:24px 12px; 
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 12px;
+		}
+		.empty svg {
+			width: 48px;
+			height: 48px;
+			opacity: 0.5;
+		}
+		.cards { 
+			display:flex; 
+			flex-direction:column; 
+			gap:16px; 
+		}
+		.card { 
+			border:2px solid #ffd38a; 
+			border-radius:14px; 
+			padding:16px; 
+			position:relative; 
+			box-shadow:0 6px 14px rgba(245,158,11,.15); 
+			background:#fff;
+			transition: all 0.3s ease;
+		}
+		.card:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 8px 20px rgba(245,158,11,.25);
+		}
+		.badge { 
+			position:absolute; 
+			left:16px; 
+			top:-12px; 
+			background:#e6f7ff; 
+			color:#2788b6; 
+			border:1px solid var(--ring); 
+			border-radius:999px; 
+			padding:6px 10px; 
+			font-weight:700; 
+			font-size:.85rem; 
+			display:inline-flex; 
+			align-items:center; 
+			gap:6px; 
+		}
+		.badge svg { 
+			width:16px; 
+			height:16px; 
+		}
+		.clock { 
+			position:absolute; 
+			right:12px; 
+			top:12px; 
+			width:28px; 
+			height:28px; 
+			border-radius:50%; 
+			background:#fff7ed; 
+			border:1px solid #fde68a; 
+			display:flex; 
+			align-items:center; 
+			justify-content:center; 
+		}
+		.clock svg { 
+			width:16px; 
+			height:16px; 
+			color:#f59e0b; 
+		}
+		.name { 
+			font-weight:800; 
+			font-size:1.05rem; 
+			margin-bottom: 4px;
+		}
+		.sub { 
+			color:#6b8096; 
+			margin-top:4px; 
+			font-size: 0.9rem;
+		}
+		.nav { 
+			margin-top:10px; 
+			display:flex; 
+			gap:10px; 
+		}
+		.btn { 
+			display:inline-flex; 
+			align-items:center; 
+			gap:8px; 
+			background:var(--brand); 
+			color:#fff; 
+			border:none; 
+			border-radius:10px; 
+			padding:10px 14px; 
+			text-decoration:none; 
+			font-weight:700; 
+			box-shadow:0 8px 18px rgba(2,180,232,.25);
+			transition: all 0.2s;
+			cursor: pointer;
+			font-family: inherit;
+		}
+		.btn:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 10px 22px rgba(2,180,232,.35);
+		}
+		.btn.secondary { 
+			background:#00b4e8; 
+		}
+		.btn.refresh {
+			background: var(--brand);
+			box-shadow: 0 8px 18px rgba(2,180,232,.25);
+		}
+		.btn.refresh:hover {
+			box-shadow: 0 10px 22px rgba(2,180,232,.35);
+		}
+		.btn.test {
+			background: var(--accent);
+			box-shadow: 0 8px 18px rgba(245,158,11,.25);
+		}
+		.btn.test:hover {
+			box-shadow: 0 10px 22px rgba(245,158,11,.35);
+		}
+
+		/* Modal */
+		.modal { 
+			position: fixed; 
+			inset: 0; 
+			background: rgba(19,35,54,.6); 
+			display:flex; 
+			align-items:center; 
+			justify-content:center; 
+			opacity:0; 
+			pointer-events:none; 
+			transition: opacity .2s; 
+			z-index: 1000; 
+			padding: 20px;
+		}
+		.modal:target { 
+			opacity:1; 
+			pointer-events:auto; 
+		}
+		.dialog { 
+			width: 860px; 
+			max-width: 100%;
+			background:#fff; 
+			border-radius:14px; 
+			box-shadow:0 20px 40px rgba(0,0,0,.25); 
+			padding:0 0 18px; 
+			position:relative;
+			max-height: 90vh;
+			overflow-y: auto;
+		}
+		.close { 
+			position:absolute; 
+			right:14px; 
+			top:14px; 
+			text-decoration:none; 
+			color:#7a8a9a; 
+			font-weight:800; 
+			font-size:20px;
+			width: 30px;
+			height: 30px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			border-radius: 50%;
+			transition: all 0.2s;
+			z-index: 1;
+		}
+		.close:hover {
+			background: #f3f4f6;
+			color: #374151;
+		}
+		.dialog-head { 
+			padding:16px 18px; 
+			font-weight:800; 
+			border-bottom:1px solid #eaf2f8; 
+			font-size: 1.1rem;
+		}
+		.tabs { 
+			display:flex; 
+			gap:10px; 
+			padding:12px 18px; 
+			border-bottom: 1px solid #eaf2f8;
+		}
+		.tab { 
+			flex:0 0 auto; 
+			background:#eef5fb; 
+			border:1px solid #e0eaf3; 
+			border-radius:999px; 
+			padding:10px 14px; 
+			font-weight:700; 
+			color:#29475f; 
+			text-decoration:none; 
+			display:inline-flex; 
+			align-items:center; 
+			gap:8px;
+			transition: all 0.2s;
+		}
+		.tab:hover {
+			background: #e0f2fd;
+			border-color: var(--brand);
+		}
+		.tab svg { 
+			width:18px; 
+			height:18px; 
+		}
+		.content { 
+			padding:16px 18px; 
+		}
+		.panel { 
+			background:#f7fbff; 
+			border:1px solid #e6eff7; 
+			border-radius:12px; 
+			padding:14px; 
+			margin-bottom:14px; 
+		}
+		.grid { 
+			display:grid; 
+			grid-template-columns: 1fr 1fr; 
+			gap:12px; 
+		}
+		.field { 
+			margin-bottom: 16px;
+		}
+		.field label { 
+			display:block; 
+			font-weight:700; 
+			margin-bottom:6px; 
+		}
+		.field textarea { 
+			width:100%; 
+			min-height:88px; 
+			padding:12px 14px; 
+			border-radius:12px; 
+			border:1px solid #dfe7f1; 
+			background:#fcfeff; 
+			font-size:1rem; 
+			outline:none;
+			resize: vertical;
+			transition: border-color 0.2s;
+			font-family: inherit;
+		}
+		.field textarea:focus {
+			border-color: var(--brand);
+		}
+		.cta { 
+			padding:0 18px; 
+		}
+		.submit { 
+			background:var(--brand); 
+			color:#fff; 
+			border:none; 
+			border-radius:12px; 
+			padding:12px 16px; 
+			font-weight:700; 
+			width:100%; 
+			cursor: pointer;
+			transition: all 0.2s;
+			font-family: inherit;
+		}
+		.submit:hover {
+			transform: translateY(-1px);
+			box-shadow: 0 8px 18px rgba(2,180,232,.35);
+		}
+
+		/* History Content */
+		.history-panel {
+			background: #f8fafc;
+			border: 1px solid #e2e8f0;
+			border-radius: 8px;
+			padding: 16px;
+			margin-bottom: 12px;
+		}
+		.history-panel:last-child {
+			margin-bottom: 0;
+		}
+		.history-date {
+			font-weight: 700;
+			color: var(--ink);
+			margin-bottom: 8px;
+			font-size: 0.95rem;
+		}
+		.history-details {
+			font-size: 0.9rem;
+			color: var(--muted);
+		}
+		.history-details div {
+			margin-bottom: 4px;
+		}
+		.history-details strong {
+			color: var(--ink);
+		}
+
+		/* Notification Styles */
+		.notification {
+			position: fixed;
+			top: 20px;
+			right: 20px;
+			padding: 15px 20px;
+			border-radius: 10px;
+			color: white;
+			font-weight: 600;
+			z-index: 10000;
+			animation: slideIn 0.3s ease, slideOut 0.3s ease 2.7s;
+			max-width: 300px;
+			box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+		}
+		.notification.success { background: linear-gradient(135deg, #10b981, #059669); }
+		.notification.error { background: linear-gradient(135deg, #ef4444, #dc2626); }
+		.notification.warning { background: linear-gradient(135deg, #f59e0b, #d97706); }
+		.notification.info { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+		.notification-content {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+		.notification-icon {
+			font-size: 18px;
+			font-weight: bold;
+		}
+		@keyframes slideIn {
+			from { transform: translateX(100%); opacity: 0; }
+			to { transform: translateX(0); opacity: 1; }
+		}
+		@keyframes slideOut {
+			from { transform: translateX(0); opacity: 1; }
+			to { transform: translateX(100%); opacity: 0; }
+		}
+
+		/* Empty states */
+		.empty-history {
+			text-align: center;
+			padding: 40px 20px;
+			color: #6b8096;
+		}
+		.empty-history svg {
+			width: 48px;
+			height: 48px;
+			margin-bottom: 12px;
+			opacity: 0.5;
+		}
+
+		/* Action buttons container */
+		.action-buttons {
+			display: flex;
+			gap: 12px;
+			flex-wrap: wrap;
+		}
+
+		@media (max-width: 760px) {
+			.grid { 
+				grid-template-columns: 1fr; 
+			}
+			.dialog { 
+				width: 95%; 
+				margin: 20px; 
+			}
+			.tabs { 
+				flex-direction: column; 
+			}
+			.section-head {
+				flex-direction: column;
+				align-items: flex-start;
+				gap: 12px;
+			}
+			.action-buttons {
+				width: 100%;
+			}
+			.action-buttons .btn {
+				flex: 1;
+				min-width: 120px;
+			}
+		}
+
+		@media (max-width: 480px) {
+			.container {
+				padding: 0 16px;
+			}
+			.header-card {
+				flex-direction: column;
+				align-items: flex-start;
+				gap: 16px;
+			}
+			.nav {
+				flex-direction: column;
+			}
+			.card {
+				padding: 12px;
+			}
+			.badge {
+				position: static;
+				margin-bottom: 8px;
+				align-self: flex-start;
+			}
+			.clock {
+				position: static;
+				margin-bottom: 8px;
+				align-self: flex-start;
+			}
+		}
+	</style>
+</head>
+<body>
+	<div class="container">
+		<div class="header-card">
+			<div class="title-wrap">
+				<div class="icon-badge">
+					<svg viewBox="0 0 24 24" fill="none">
+						<circle cx="12" cy="12" r="8" stroke="#079bd0" stroke-width="2" />
+						<path d="M8 9c2 3 6 3 8 0" stroke="#079bd0" stroke-width="2" stroke-linecap="round" />
+					</svg>
+				</div>
+				<div>
+					<!-- Doctor name and specialization populated dynamically -->
+					<h1 class="header-title">Welcome, <span id="doctor-name">Dr. —</span>!</h1>
+					<div class="header-desc" id="doctor-specialization">—</div>
+				</div>
+			</div>
+			<a class="logout-btn" href="index.html">
+				<svg viewBox="0 0 24 24" fill="none">
+					<path d="M12 5v14M8 12h8M5 7h4M5 17h4" stroke="#1cb6e0" stroke-width="2" stroke-linecap="round"/>
+				</svg>
+				Logout
+			</a>
+		</div>
+
+		<div class="section">
+			<div class="section-head">
+				<div class="section-title">
+					<svg viewBox="0 0 24 24" fill="none">
+						<circle cx="12" cy="12" r="9" stroke="#1b6b86" stroke-width="2"/>
+						<path d="M12 7v5l3 2" stroke="#1b6b86" stroke-width="2" stroke-linecap="round"/>
+					</svg>
+					Patient Queue
+				</div>
+				<div class="action-buttons">
+					<button class="btn refresh" onclick="refreshQueue()">
+						<svg viewBox="0 0 24 24" fill="none" width="16" height="16">
+							<path d="M23 4v6h-6M1 20v-6h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+							<path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+						</svg>
+						Refresh Queue
+					</button>
+				</div>
+			</div>
+
+			<div class="queue">
+				<div class="empty" id="empty-queue">
+					<svg viewBox="0 0 24 24" fill="none">
+						<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/>
+						<path d="M12 7v5l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+					</svg>
+					<div>No patients in queue</div>
+					<div style="font-size: 0.9rem; margin-top: 4px;">Patients with scheduled appointments will appear here</div>
+				</div>
+				<div class="cards" id="queue-cards"></div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Visit Modal (Current Visit + History) -->
+	<div id="visit-p1" class="modal">
+		<div class="dialog">
+			<a class="close" href="#">×</a>
+			<div class="dialog-head"><span id="modal-patient-name">Patient</span> - Medical Records</div>
+			<div class="tabs">
+				<a class="tab" href="#visit-p1">
+					<svg viewBox="0 0 24 24" fill="none">
+						<rect x="4" y="6" width="16" height="12" rx="3" stroke="#29475f" stroke-width="2"/>
+						<path d="M8 10h8" stroke="#29475f" stroke-width="2" stroke-linecap="round"/>
+					</svg>
+					Current Visit
+				</a>
+				<a class="tab" href="#visit-p1-hist">
+					<svg viewBox="0 0 24 24" fill="none">
+						<circle cx="12" cy="12" r="9" stroke="#29475f" stroke-width="2"/>
+						<path d="M12 7v5l3 2" stroke="#29475f" stroke-width="2" stroke-linecap="round"/>
+					</svg>
+					History (<span id="history-count">0</span>)
+				</a>
+			</div>
+			<div class="content">
+				<div class="panel">
+					<div><strong>Patient Information</strong></div>
+					<div class="grid" style="margin-top:8px;">
+						<div>Date of Birth: <span id="dob">—</span></div>
+						<div>Checkup Type: <span id="info-checkup-type">—</span></div>
+						<div>Date: <span id="visit-date">—</span></div>
+						<div>Specialization: <span id="specialization">—</span></div>
+					</div>
+				</div>
+				<div class="field">
+					<label for="diagnosis-input">Diagnosis *</label>
+					<textarea id="diagnosis-input" placeholder="Enter diagnosis details..."></textarea>
+				</div>
+				<div class="field">
+					<label for="medications-input">Prescribed Medications *</label>
+					<textarea id="medications-input" placeholder="Enter prescribed medications with dosage..."></textarea>
+				</div>
+				<div class="field">
+					<label for="procedures-input">Requested Medical Procedures</label>
+					<textarea id="procedures-input" placeholder="Enter any requested procedures or tests..."></textarea>
+				</div>
+			</div>
+			<div class="cta">
+				<button class="submit" type="button" id="save-diagnosis-btn">
+					<svg viewBox="0 0 24 24" fill="none" width="18" height="18" style="margin-right: 8px;">
+						<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" stroke="currentColor" stroke-width="2"/>
+						<path d="M17 21v-8H7v8M7 3v5h8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+					</svg>
+					Save Diagnosis & Complete Visit
+				</button>
+			</div>
+		</div>
+	</div>
+
+	<!-- History Modal (same shell, shows history content) -->
+	<div id="visit-p1-hist" class="modal">
+		<div class="dialog">
+			<a class="close" href="#">×</a>
+			<div class="dialog-head"><span id="hist-patient-name">Patient</span> - Medical Records</div>
+			<div class="tabs">
+				<a class="tab" href="#visit-p1">
+					<svg viewBox="0 0 24 24" fill="none">
+						<rect x="4" y="6" width="16" height="12" rx="3" stroke="#29475f" stroke-width="2"/>
+						<path d="M8 10h8" stroke="#29475f" stroke-width="2" stroke-linecap="round"/>
+					</svg>
+					Current Visit
+				</a>
+				<a class="tab" href="#visit-p1-hist">
+					<svg viewBox="0 0 24 24" fill="none">
+						<circle cx="12" cy="12" r="9" stroke="#29475f" stroke-width="2"/>
+						<path d="M12 7v5l3 2" stroke="#29475f" stroke-width="2" stroke-linecap="round"/>
+					</svg>
+					History (<span id="hist-count">0</span>)
+				</a>
+			</div>
+			<div class="content" id="history-content">
+				<div class="empty-history">
+					<svg viewBox="0 0 24 24" fill="none">
+						<path d="M12 16v-4m0-4h.01M22 12c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2s10 4.477 10 10z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+					</svg>
+					<div>No previous visits found</div>
+					<div style="font-size: 0.9rem; margin-top: 4px;">Medical history will appear here after visits</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Add Scripts -->
+	<script src="js/system.js"></script>
+	<script src="js/dashboards.js"></script>
+	
+	<script>
+		// Additional doctor dashboard specific functionality
+		function showNotification(message, type = 'success') {
+			const notification = document.createElement('div');
+			notification.className = `notification ${type}`;
+			notification.innerHTML = `
+				<div class="notification-content">
+					<span class="notification-icon">${type === 'success' ? '✓' : '✗'}</span>
+					<span class="notification-text">${message}</span>
+				</div>
+			`;
+			
+			document.body.appendChild(notification);
+			
+			setTimeout(() => {
+				if (notification.parentNode) {
+					notification.parentNode.removeChild(notification);
+				}
+			}, 3000);
+		}
+
+		// Global function to load patient data into modal
+		window.loadPatientData = function(patientId, appointmentId) {
+			console.log('Loading patient data:', patientId, appointmentId);
+			
+			const system = window.hospitalSystem;
+			const patient = system.getPatientById(patientId);
+			
+			if (patient) {
+				// Update modal with patient information
+				document.getElementById('modal-patient-name').textContent = patient.name;
+				document.getElementById('hist-patient-name').textContent = patient.name;
+				document.getElementById('dob').textContent = patient.dateOfBirth || '—';
+				document.getElementById('info-checkup-type').textContent = patient.checkupType || '—';
+				document.getElementById('visit-date').textContent = new Date().toLocaleDateString();
+				
+				const currentUser = system.getCurrentUser();
+				const doctor = system.getDoctorById(currentUser.data.id);
+				document.getElementById('specialization').textContent = doctor?.specialization || '—';
+				
+				// Store current patient and appointment for saving diagnosis
+				window.currentPatientId = patientId;
+				window.currentAppointmentId = appointmentId;
+				
+				// Load medical history (deduped per appointment)
+				const rawRecords = system.getMedicalRecordsByPatient(patientId) || [];
+				// Deduplicate records that belong to the same appointment/doctor visit
+				// Priority: unique by appointmentId if present, otherwise by a composite key
+				const uniqueRecordsMap = new Map();
+				rawRecords.forEach((rec) => {
+					const key = rec.appointmentId
+						? `apt:${rec.appointmentId}`
+						: `date:${new Date(rec.date).toDateString()}|doc:${rec.doctorId}|diag:${(rec.diagnosis||'').trim()}|med:${(rec.medications||'').trim()}`;
+					if (!uniqueRecordsMap.has(key)) {
+						uniqueRecordsMap.set(key, rec);
+					}
+				});
+				const records = Array.from(uniqueRecordsMap.values());
+				const historyContent = document.getElementById('history-content');
+				const historyCount = document.getElementById('history-count');
+				const histCount = document.getElementById('hist-count');
+				
+				// Update history counts
+				const count = records.length;
+				historyCount.textContent = count;
+				histCount.textContent = count;
+				
+				if (records.length === 0) {
+					historyContent.innerHTML = `
+						<div class="empty-history">
+							<svg viewBox="0 0 24 24" fill="none">
+								<path d="M12 16v-4m0-4h.01M22 12c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2s10 4.477 10 10z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+							</svg>
+							<div>No previous visits found</div>
+							<div style="font-size: 0.9rem; margin-top: 4px;">Medical history will appear here after visits</div>
+						</div>`;
+				} else {
+					historyContent.innerHTML = records.map(record => {
+						const doctor = system.getDoctorById(record.doctorId);
+						const doctorName = doctor ? doctor.name : 'Unknown Doctor';
+						
+						return `
+						<div class="history-panel">
+							<div class="history-date">Visit Date: ${new Date(record.date).toLocaleDateString()} - ${doctorName}</div>
+							<div class="history-details">
+								<div><strong>Diagnosis:</strong> ${record.diagnosis}</div>
+								<div><strong>Medications:</strong> ${record.medications}</div>
+								${record.procedures ? `<div><strong>Procedures:</strong> ${record.procedures}</div>` : ''}
+								<div style="margin-top: 8px; font-size: 0.8rem; color: #94a3b8;">
+									Record ID: ${record.id}
+								</div>
+							</div>
+						</div>
+					`}).join('');
+				}
+				
+				// Clear form inputs
+				document.getElementById('diagnosis-input').value = '';
+				document.getElementById('medications-input').value = '';
+				document.getElementById('procedures-input').value = '';
+				
+			} else {
+				console.error('Patient not found:', patientId);
+				showNotification('Patient data not found', 'error');
+			}
+		};
+
+		// Refresh queue function
+		function refreshQueue() {
+			const system = window.hospitalSystem;
+			const currentUser = system.getCurrentUser();
+			
+			if (currentUser && currentUser.type === 'doctor') {
+				const doctor = system.getDoctorById(currentUser.data.id);
+				if (doctor) {
+					// Reload the queue
+					const queueCards = document.getElementById('queue-cards');
+					const emptyQueue = document.getElementById('empty-queue');
+					
+					const appointments = system.getAppointmentsByDoctor(doctor.id)
+						.filter(apt => apt.status === 'scheduled');
+					
+					if (appointments.length === 0) {
+						emptyQueue.style.display = 'flex';
+						queueCards.innerHTML = '';
+
+					} else {
+						emptyQueue.style.display = 'none';
+						queueCards.innerHTML = appointments.map((apt, index) => {
+							const patient = apt.patient;
+							const schedule = apt.schedule;
+							
+							return `
+								<div class="card">
+									<div class="badge">
+										<svg viewBox="0 0 24 24" fill="none">
+											<circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2"/>
+										</svg>
+										#${index + 1}
+									</div>
+									<div class="clock">
+										<svg viewBox="0 0 24 24" fill="none">
+											<circle cx="12" cy="12" r="7" stroke="currentColor" stroke-width="2"/>
+											<path d="M12 9v3l2 1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+										</svg>
+									</div>
+									<div class="name">${patient?.name || 'Unknown Patient'}</div>
+									<div class="sub">Age: ${patient?.age || 'N/A'} • ${apt.checkupType || 'N/A'}</div>
+									<div class="sub">Schedule: ${schedule?.day || 'N/A'} at ${schedule?.startTime || 'N/A'}</div>
+									<div class="nav">
+										<a class="btn" href="#visit-p1" onclick="window.loadPatientData('${patient?.id}', '${apt.id}')">
+											<svg viewBox="0 0 24 24" fill="none" width="16" height="16" style="margin-right: 6px;">
+												<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke="currentColor" stroke-width="2"/>
+												<circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/>
+											</svg>
+											View Medical Records
+										</a>
+									</div>
+								</div>
+							`;
+						}).join('');
+					}
+				}
+			} else {
+				showNotification('Please log in as a doctor', 'error');
+			}
+		}
+
+		// Auto-refresh queue every 30 seconds
+		setInterval(refreshQueue, 30000);
+		
+		// Initial queue load
+		setTimeout(refreshQueue, 500);
+
+		// Debug function to check current state
+		function debugDoctorDashboard() {
+			const system = window.hospitalSystem;
+			const currentUser = system.getCurrentUser();
+			
+			console.log('=== DOCTOR DASHBOARD DEBUG ===');
+			console.log('Current User:', currentUser);
+			
+			if (currentUser && currentUser.type === 'doctor') {
+				const doctor = system.getDoctorById(currentUser.data.id);
+				console.log('Doctor:', doctor);
+				
+				const appointments = system.getAppointmentsByDoctor(doctor.id);
+				console.log('All Appointments:', appointments);
+				
+				const scheduledAppointments = appointments.filter(apt => apt.status === 'scheduled');
+				console.log('Scheduled Appointments:', scheduledAppointments);
+				
+				console.log('Patients in system:', system.patients.length);
+				console.log('Doctors in system:', system.doctors.length);
+				console.log('Medical Records in system:', system.medicalRecords.length);
+			}
+		}
+
+		// Make debug function available globally
+		window.debugDoctorDashboard = debugDoctorDashboard;
+		
+		// (Removed) Test appointments helper and override
+	</script>
+</body>
+</html>

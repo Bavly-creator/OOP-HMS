@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Select Clinic | MediCare Hospital</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root { --brand:#02b4e8; --ink:#132336; --muted:#5c768d; --card:#fff; --ring:#d9eff7; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:'Inter', Arial, sans-serif; color:var(--ink); background: linear-gradient(180deg, #f8fbfd 0%, #f3f9fd 35%, #eef7fc 100%); }
+    .container { max-width: 960px; margin: 32px auto 80px; padding: 0 24px; }
+    .header { display:flex; align-items:center; justify-content:space-between; }
+    .title { font-size: 1.6rem; font-weight:800; }
+    .card { background:var(--card); border-radius:14px; box-shadow:0 2px 10px #e3eefa99; padding:18px 20px; margin-top:16px; }
+    .form-row { margin:10px 0; }
+    .form-row label { display:block; font-weight:700; margin-bottom:6px; }
+    .form-row input, .form-row select { width:100%; padding:12px 14px; border-radius:12px; border:1px solid #dfe7f1; background:#fcfeff; font-size:1rem; outline:none; }
+    .grid { display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
+    .cta { margin-top:14px; display:flex; justify-content:flex-end; gap:12px; }
+    .btn { background:var(--brand); color:#fff; border:none; border-radius:12px; padding:12px 16px; font-weight:700; text-decoration:none; }
+    .btn.small { padding:8px 12px; border-radius:10px; }
+    /* Print styles */
+    @media print {
+      .header, .card .cta, #clinic-form { display:none; }
+      #receipt { display:block !important; box-shadow:none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="title">Select Clinic and Doctor</div>
+      <a class="btn small" href="receptionist-dashboard.html">Back</a>
+    </div>
+
+    <!-- Step 1: Select Clinic -->
+    <div class="card">
+      <form id="clinic-form">
+        <div class="form-row">
+          <label>Clinic *</label>
+          <select id="clinic" name="clinic" required>
+            <option value="" disabled selected>Select Clinic</option>
+            <option>Cardiology</option>
+            <option>Dermatology</option>
+            <option>Neurology</option>
+            <option>Orthopedics</option>
+            <option>Pediatrics</option>
+            <option>General Surgery</option>
+            <option>Internal Medicine</option>
+            <option>Obstetrics & Gynecology</option>
+            <option>Ophthalmology</option>
+            <option>ENT</option>
+            <option>Psychiatry</option>
+            <option>Radiology</option>
+            <option>Anesthesiology</option>
+            <option>Urology</option>
+            <option>Nephrology</option>
+            <option>Endocrinology</option>
+            <option>Gastroenterology</option>
+            <option>Pulmonology</option>
+            <option>Oncology</option>
+            <option>Rheumatology</option>
+            <option>Infectious Disease</option>
+            <option>Family Medicine</option>
+            <option>Emergency Medicine</option>
+            <option>Sports Medicine</option>
+            <option>Hematology</option>
+            <option>Allergy & Immunology</option>
+            <option>Geriatrics</option>
+            <option>Pain Medicine</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Doctor *</label>
+          <select id="doctor" name="doctor" required>
+            <!-- Populated from IT schedule for selected clinic -->
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Schedule *</label>
+          <select id="schedule" name="schedule" required>
+            <!-- Constrained to selected doctor's working days/time range -->
+          </select>
+        </div>
+        <div class="form-row" id="capacity-row" style="display:none;">
+          <div style="font-size:0.9rem; color:#1f2937;">
+            Slots left in this schedule: <span id="capacity-left">10</span>
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Appointment Date *</label>
+          <input id="appointment-date" name="appointment-date" type="date" required />
+          <div style="font-size:0.85rem; color:#6b7280; margin-top:6px;">Choose a date matching the selected day for the doctor.</div>
+          <div id="date-cancelled-warning" style="display:none; margin-top:8px; padding:10px; border-radius:10px; background:#fff1f1; border:1px solid #ffd6d6; color:#ef4444; font-weight:700;">
+            This date was cancelled by the receptionist for the selected doctor. Please choose another date.
+          </div>
+        </div>
+        <div class="cta">
+          <button id="next" type="button" class="btn">Register & Generate Receipt</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Receipt preview (static placeholder) -->
+    <div class="card" id="receipt" style="display:none;">
+      <div class="title" style="font-size:1.6rem; text-align:center; font-weight:800;">MediCare Hospital</div>
+      <div style="text-align:center; font-weight:800; margin-top:6px;">Payment Receipt</div>
+      <div id="receipt-body" style="margin-top:16px; color:#111827;">
+        <table style="width:100%; border-collapse:collapse;">
+          <tr>
+            <td style="padding:10px; border-bottom:1px solid #e5e7eb;">Patient Name:</td>
+            <td id="r-patient" style="padding:10px; border-bottom:1px solid #e5e7eb; text-align:right;"></td>
+          </tr>
+          <tr>
+            <td style="padding:10px; border-bottom:1px solid #e5e7eb;">Checkup Type:</td>
+            <td id="r-type" style="padding:10px; border-bottom:1px solid #e5e7eb; text-align:right;"></td>
+          </tr>
+          <tr>
+            <td style="padding:10px; border-bottom:1px solid #e5e7eb;">Date:</td>
+            <td id="r-date" style="padding:10px; border-bottom:1px solid #e5e7eb; text-align:right;"></td>
+          </tr>
+          <tr>
+            <td style="padding:10px; border-bottom:1px solid #e5e7eb; font-weight:700;">Amount:</td>
+            <td id="r-amount" style="padding:10px; border-bottom:1px solid #e5e7eb; text-align:right; font-weight:800;"></td>
+          </tr>
+        </table>
+        <div style="margin-top:24px; color:#6b7280; text-align:center;">Thank you for choosing MediCare Hospital</div>
+      </div>
+      <div class="cta">
+        <a class="btn" href="#" onclick="window.print();return false;">Print</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Scripts -->
+  <script src="js/system.js"></script>
+  <script src="js/dashboards.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const patientName = urlParams.get('patientName');
+      const checkupType = urlParams.get('checkupType');
+      const dob = urlParams.get('dob');
+      const age = urlParams.get('age');
+      const patientId = urlParams.get('patientId');
+
+      // Calculate amount based on checkup type
+      function getAmount(type) {
+        if (type === 'Examination') {
+          return '500 EGP';
+        } else if (type === 'Consultation') {
+          return '250 EGP';
+        }
+        return '0 EGP';
+      }
+
+      // Handle Register & Generate Receipt button
+      document.getElementById('next').addEventListener('click', function(e) {
+        e.preventDefault();
+        
+        const clinicSelect = document.getElementById('clinic');
+        const doctorSelect = document.getElementById('doctor');
+        const scheduleSelect = document.getElementById('schedule');
+        const appointmentDateInput = document.getElementById('appointment-date');
+
+        // Validate all fields are selected
+        if (!clinicSelect.value || !doctorSelect.value || !scheduleSelect.value || !appointmentDateInput.value) {
+          alert('Please select Clinic, Doctor, Schedule, and Appointment Date');
+          return;
+        }
+
+        // Get the system and create appointment
+        const system = window.hospitalSystem;
+        
+        // Get the patient object
+        const patient = system.getPatientById(patientId);
+        if (!patient) {
+          alert('Patient not found in system');
+          return;
+        }
+
+        // Get the selected doctor
+        const doctorId = doctorSelect.value;
+        const doctor = system.getDoctorById(doctorId);
+        if (!doctor) {
+          alert('Doctor not found in system');
+          return;
+        }
+
+        // Get the selected clinic (specialization)
+        const clinic = clinicSelect.value;
+
+        // Get the selected schedule
+        const scheduleValue = scheduleSelect.value;
+        // scheduleValue format: "Monday 09:00"
+        const parts = scheduleValue.trim().split(' ');
+        const day = parts[0]; // e.g., "Monday"
+        const startTime = parts[1]; // e.g., "09:00"
+        
+        // Find the corresponding slot to get endTime
+        let endTime = '12:00'; // default
+        if (doctor.availableSlots) {
+          const matchingSlot = doctor.availableSlots.find(
+            slot => slot.day === day && slot.startTime === startTime
+          );
+          if (matchingSlot) {
+            endTime = matchingSlot.endTime;
+          }
+        }
+        
+        const schedule = { day, startTime, endTime };
+        const appointmentDate = appointmentDateInput.value; // YYYY-MM-DD
+        // Optional validation: ensure appointmentDate matches selected day of week
+        try {
+          const dow = new Date(appointmentDate).getDay();
+          const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+          if (days[dow] !== day) {
+            if (!confirm(`Selected date is a ${days[dow]}, but schedule is ${day}. Continue?`)) {
+              return;
+            }
+          }
+        } catch (e) {}
+
+        // Create appointment in the system
+        try {
+          const appointment = system.createAppointment(patient, doctor, clinic, schedule, checkupType, appointmentDate);
+          console.log('Appointment created successfully:', appointment);
+          
+          // Populate receipt with patient data
+          document.getElementById('r-patient').textContent = patientName || 'N/A';
+          document.getElementById('r-type').textContent = checkupType || 'N/A';
+          document.getElementById('r-date').textContent = new Date(appointmentDate).toLocaleDateString();
+          document.getElementById('r-amount').textContent = getAmount(checkupType);
+
+          // Show receipt and hide form
+          document.getElementById('clinic-form').style.display = 'none';
+          document.getElementById('receipt').style.display = 'block';
+
+          // Auto-trigger print after a short delay
+          setTimeout(() => {
+            window.print();
+          }, 500);
+        } catch (error) {
+          console.error('Error creating appointment:', error);
+          alert('Error creating appointment: ' + error.message);
+        }
+      });
+
+      // Populate doctor dropdown when clinic is selected
+      document.getElementById('clinic').addEventListener('change', function() {
+        const selectedClinic = this.value;
+        const system = window.hospitalSystem;
+        const doctors = system.getDoctorsByClinic(selectedClinic);
+        const doctorSelect = document.getElementById('doctor');
+        
+        doctorSelect.innerHTML = '<option value="" disabled selected>Select Doctor</option>';
+        doctors.forEach(doctor => {
+          const option = document.createElement('option');
+          option.value = doctor.id;
+          option.textContent = doctor.name + ' - ' + doctor.specialization;
+          doctorSelect.appendChild(option);
+        });
+      });
+
+      // Populate schedule when doctor is selected
+      document.getElementById('doctor').addEventListener('change', function() {
+        const doctorId = this.value;
+        const system = window.hospitalSystem;
+        const doctor = system.getDoctorById(doctorId);
+        const scheduleSelect = document.getElementById('schedule');
+        const dateInput = document.getElementById('appointment-date');
+        
+        scheduleSelect.innerHTML = '<option value="" disabled selected>Select Schedule</option>';
+        if (doctor && doctor.availableSlots) {
+          doctor.availableSlots.forEach(slot => {
+            const option = document.createElement('option');
+            const count = system.getAppointmentCountForSchedule(doctorId, slot.day, slot.startTime, slot.endTime);
+            const full = count >= 10;
+            option.value = slot.day + ' ' + slot.startTime;
+            option.textContent = `${slot.day} - ${slot.startTime} to ${slot.endTime} (Patients: ${count}/10${full ? ' • FULL' : ''})`;
+            if (full) option.disabled = true;
+            scheduleSelect.appendChild(option);
+          });
+        }
+
+        // Hide capacity until a schedule is selected
+        document.getElementById('capacity-row').style.display = 'none';
+
+        // Reset and set min for appointment date to today
+        if (dateInput) {
+          const today = new Date();
+          const yyyy = today.getFullYear();
+          const mm = String(today.getMonth() + 1).padStart(2, '0');
+          const dd = String(today.getDate()).padStart(2, '0');
+          dateInput.min = `${yyyy}-${mm}-${dd}`;
+          dateInput.value = '';
+        }
+      });
+
+      // When schedule changes, preselect the next matching date and enforce weekday match
+      document.getElementById('schedule').addEventListener('change', function() {
+        const scheduleValue = this.value;
+        const dateInput = document.getElementById('appointment-date');
+        const doctorSelect = document.getElementById('doctor');
+        const warningEl = document.getElementById('date-cancelled-warning');
+        const nextBtn = document.getElementById('next');
+        if (!scheduleValue || !dateInput) return;
+
+        // Show remaining capacity banner
+        try {
+          const system = window.hospitalSystem;
+          const doctorId = doctorSelect.value;
+          const parts = scheduleValue.trim().split(' ');
+          const day = parts[0];
+          const startTime = parts[1];
+          const count = system.getAppointmentCountForSchedule(doctorId, day, startTime, (system.getDoctorById(doctorId)?.availableSlots.find(s=>s.day===day && s.startTime===startTime)?.endTime));
+          const left = Math.max(0, 10 - (count || 0));
+          document.getElementById('capacity-left').textContent = left;
+          document.getElementById('capacity-row').style.display = 'block';
+        } catch (e) {}
+
+        const targetDay = scheduleValue.split(' ')[0]; // e.g., Monday
+        const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+        // Find next date from today that matches targetDay
+        const start = new Date();
+        let cursor = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+        for (let i = 0; i < 14; i++) { // search next 2 weeks
+          if (days[cursor.getDay()] === targetDay) {
+            const yyyy = cursor.getFullYear();
+            const mm = String(cursor.getMonth() + 1).padStart(2, '0');
+            const dd = String(cursor.getDate()).padStart(2, '0');
+            dateInput.value = `${yyyy}-${mm}-${dd}`;
+            break;
+          }
+          cursor.setDate(cursor.getDate() + 1);
+        }
+
+        // On manual date change, auto-correct mismatched weekday
+        dateInput.onchange = function() {
+          if (!dateInput.value) return;
+          const chosen = new Date(dateInput.value);
+          const chosenDow = days[chosen.getDay()];
+          if (chosenDow !== targetDay) {
+            alert(`Selected date is a ${chosenDow}, but schedule is ${targetDay}. We'll adjust to the next ${targetDay}.`);
+            let fix = new Date(chosen);
+            for (let i = 0; i < 14; i++) {
+              if (days[fix.getDay()] === targetDay) {
+                const yyyy = fix.getFullYear();
+                const mm = String(fix.getMonth() + 1).padStart(2, '0');
+                const dd = String(fix.getDate()).padStart(2, '0');
+                dateInput.value = `${yyyy}-${mm}-${dd}`;
+                break;
+              }
+              fix.setDate(fix.getDate() + 1);
+            }
+          }
+
+          // Check if selected date was cancelled for this doctor
+          try {
+            const system = window.hospitalSystem;
+            const doctorId = doctorSelect.value;
+            const dateStr = dateInput.value; // YYYY-MM-DD
+            warningEl.style.display = 'none';
+            nextBtn.disabled = false;
+
+            if (system && doctorId && dateStr) {
+              const cancelled = system.getAppointmentsByDoctor(doctorId).some(a => a.status === 'cancelled' && a.appointmentDate === dateStr);
+              if (cancelled) {
+                warningEl.style.display = 'block';
+                nextBtn.disabled = true;
+              }
+            }
+          } catch (e) {}
+        };
+
+        // Also run cancellation check immediately after prefilling date
+        try {
+          const system = window.hospitalSystem;
+          const doctorId = doctorSelect.value;
+          const dateStr = dateInput.value;
+          warningEl.style.display = 'none';
+          nextBtn.disabled = false;
+          if (system && doctorId && dateStr) {
+            const cancelled = system.getAppointmentsByDoctor(doctorId).some(a => a.status === 'cancelled' && a.appointmentDate === dateStr);
+            if (cancelled) {
+              warningEl.style.display = 'block';
+              nextBtn.disabled = true;
+            }
+          }
+        } catch (e) {}
+      });
+    });
+  </script>
+</body>
+</html>

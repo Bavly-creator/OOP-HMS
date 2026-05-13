@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Receptionist Dashboard | MediCare Hospital</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        :root { 
+            --brand:#02b4e8; 
+            --ink:#132336; 
+            --muted:#5c768d; 
+            --card:#fff; 
+            --ring:#d9eff7; 
+            --success:#16a34a; 
+            --danger:#ef4444; 
+            --warning:#f59e0b;
+        }
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+        }
+        body { 
+            margin:0; 
+            font-family:'Inter', Arial, sans-serif; 
+            color:var(--ink);
+            background: linear-gradient(180deg, #f8fbfd 0%, #f3f9fd 35%, #eef7fc 100%);
+            min-height: 100vh;
+        }
+        .container { 
+            max-width: 1120px; 
+            margin: 32px auto 80px; 
+            padding: 0 24px; 
+        }
+        .header-card { 
+            background: var(--card); 
+            border-radius: 18px; 
+            box-shadow: 0 6px 20px #e3eefa88; 
+            padding: 20px 22px; 
+            display:flex; 
+            align-items:center; 
+            justify-content:space-between; 
+        }
+        .title-wrap { 
+            display:flex; 
+            align-items:center; 
+        }
+        .icon-badge { 
+            width:64px; 
+            height:64px; 
+            border-radius:18px; 
+            background: radial-gradient(circle at 30% 30%, #f2fbff, #e6f7ff); 
+            display:flex; 
+            align-items:center; 
+            justify-content:center; 
+            margin-right:16px; 
+            box-shadow: 0 10px 24px rgba(2,180,232,.22), inset 0 0 0 8px #f8fcff; 
+            border:1px solid var(--ring); 
+        }
+        .icon-badge svg { 
+            width:32px; 
+            height:32px; 
+        }
+        .header-title { 
+            font-size: 1.9rem; 
+            font-weight: 800; 
+            margin:0; 
+        }
+        .header-desc { 
+            color: #6b8096; 
+            font-size: .95rem; 
+            margin-top: 4px; 
+        }
+        .logout-btn { 
+            display:inline-flex; 
+            align-items:center; 
+            gap:8px; 
+            background:#eef7fb; 
+            color:#1cb6e0; 
+            border:1px solid #d9eff7; 
+            border-radius:10px; 
+            padding:10px 14px; 
+            text-decoration:none; 
+            font-weight:700;
+            transition: all 0.2s;
+        }
+        .logout-btn:hover {
+            background: #e0f2fd;
+            transform: translateY(-1px);
+        }
+
+        .section { 
+            margin-top: 28px; 
+        }
+        .section-title { 
+            display:flex; 
+            align-items:center; 
+            gap:10px; 
+            font-size: 1.25rem; 
+            font-weight:800; 
+        }
+        .section-title svg { 
+            width:22px; 
+            height:22px; 
+        }
+        .actions { 
+            display:flex; 
+            justify-content:flex-end; 
+            gap: 10px;
+        }
+        .btn { 
+            display:inline-flex; 
+            align-items:center; 
+            gap:8px; 
+            background:var(--brand); 
+            color:#fff; 
+            border:none; 
+            border-radius:12px; 
+            padding:10px 16px; 
+            text-decoration:none; 
+            font-weight:700; 
+            box-shadow:0 10px 20px rgba(2,180,232,.25);
+            transition: all 0.2s;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(2,180,232,.35);
+        }
+
+        .grid { 
+            display:grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap:16px; 
+            margin-top:12px; 
+        }
+        .card { 
+            background:var(--card); 
+            border-radius:14px; 
+            box-shadow:0 2px 10px #e3eefa99; 
+            padding:18px 20px; 
+            position: relative;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px #e3eefa99;
+            border-color: #e6f7ff;
+        }
+        .name { 
+            font-weight:800; 
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+        }
+        .sub { 
+            color:#6b8096; 
+            margin-top:4px; 
+            font-size: 0.9rem;
+        }
+        .status { 
+            margin-top:10px; 
+            display:inline-block; 
+            background:#eef5ee; 
+            border:1px solid #d8f3df; 
+            color:#166534; 
+            border-radius:999px; 
+            padding:8px 12px; 
+            font-weight:700;
+            font-size: 0.8rem;
+        }
+        .status.scheduled {
+            background: #fff7ed;
+            border-color: #fed7aa;
+            color: #92400e;
+        }
+        .status.no-appointment {
+            background: #f3f4f6;
+            border-color: #d1d5db;
+            color: #6b7280;
+        }
+        .status.returning {
+            background: #e0f2fe;
+            border-color: #bae6fd;
+            color: #0369a1;
+        }
+        .card-actions { 
+            position: absolute; 
+            top: 15px; 
+            right: 15px; 
+            display: flex; 
+            gap: 8px; 
+        }
+        .icon-btn { 
+            width:32px; 
+            height:32px; 
+            border-radius:8px; 
+            display:flex; 
+            align-items:center; 
+            justify-content:center; 
+            text-decoration:none; 
+            font-size: 14px; 
+            border: 1px solid; 
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .icon-btn:hover {
+            transform: scale(1.1);
+        }
+        .edit-btn { 
+            background:#eef7fb; 
+            color:#1cb6e0; 
+            border-color:#d9eff7; 
+        }
+        .edit-btn:hover {
+            background: #e0f2fd;
+        }
+        .delete-btn { 
+            background:#fff1f1; 
+            color:#ef4444; 
+            border-color:#ffd6d6; 
+        }
+        .delete-btn:hover {
+            background: #ffe4e6;
+        }
+
+        .modal { 
+            position: fixed; 
+            inset: 0; 
+            background: rgba(19,35,54,.6); 
+            display:flex; 
+            align-items:center; 
+            justify-content:center; 
+            opacity:0; 
+            pointer-events:none; 
+            transition: opacity .2s; 
+            z-index: 1000; 
+            padding: 20px;
+        }
+        .modal:target { 
+            opacity:1; 
+            pointer-events:auto; 
+        }
+        .dialog { 
+            width: 640px; 
+            max-width: 100%;
+            background:#fff; 
+            border-radius:14px; 
+            box-shadow:0 20px 40px rgba(0,0,0,.25); 
+            padding:18px 18px 22px; 
+            position:relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .close { 
+            position:absolute; 
+            right:12px; 
+            top:12px; 
+            text-decoration:none; 
+            color:#7a8a9a; 
+            font-weight:800; 
+            font-size:20px;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.2s;
+        }
+        .close:hover {
+            background: #f3f4f6;
+            color: #374151;
+        }
+        .dialog h3 { 
+            margin:4px 0 10px; 
+            font-size:1.2rem; 
+            font-weight:800; 
+            padding-right: 30px;
+        }
+        .form-row { 
+            margin:10px 0; 
+        }
+        .form-row label { 
+            display:block; 
+            font-weight:700; 
+            margin-bottom:6px; 
+        }
+        .form-row input, .form-row select { 
+            width:100%; 
+            padding:12px 14px; 
+            border-radius:12px; 
+            border:1px solid #dfe7f1; 
+            background:#fcfeff; 
+            font-size:1rem; 
+            outline:none;
+            transition: border-color 0.2s;
+            font-family: inherit;
+        }
+        .form-row input:focus, .form-row select:focus {
+            border-color: var(--brand);
+            outline: none;
+        }
+        .dialog .cta { 
+            margin-top:14px; 
+            display:flex; 
+            gap:12px; 
+        }
+        .btn-primary { 
+            background:var(--brand); 
+            color:#fff; 
+            border:none; 
+            border-radius:12px; 
+            padding:12px 16px; 
+            font-weight:700; 
+            cursor:pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 18px rgba(2,180,232,.35);
+        }
+        /* Remove black focus outlines in Manage Doctor Schedules */
+        .card .form-row input:focus,
+        .card .form-row select:focus,
+        .actions .btn:focus,
+        .icon-btn:focus {
+            outline: none;
+            box-shadow: none;
+        }
+        .btn-link { 
+            background:#eef7fb; 
+            color:#1cb6e0; 
+            border:none; 
+            border-radius:12px; 
+            padding:12px 16px; 
+            font-weight:700; 
+            text-decoration:none; 
+            display:inline-block;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .btn-link:hover {
+            background: #e0f2fd;
+            transform: translateY(-1px);
+        }
+
+        /* Notification Styles */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            z-index: 10000;
+            animation: slideIn 0.3s ease, slideOut 0.3s ease 2.7s;
+            max-width: 300px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .notification.success { background: linear-gradient(135deg, #10b981, #059669); }
+        .notification.error { background: linear-gradient(135deg, #ef4444, #dc2626); }
+        .notification.warning { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .notification.info { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+        .notification-content {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .notification-icon {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 40px 20px;
+            color: #6b8096;
+        }
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .returning-patient-info {
+            background: #e0f2fe;
+            border: 1px solid #bae6fd;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            color: #0369a1;
+        }
+        .returning-patient-info h4 {
+            margin: 0 0 10px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .returning-patient-info ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+        .returning-patient-info li {
+            margin: 5px 0;
+        }
+
+        @media (max-width: 760px) {
+            .grid { 
+                grid-template-columns: 1fr; 
+            }
+            .header-card {
+                flex-direction: column;
+                gap: 16px;
+                align-items: flex-start;
+            }
+            .actions {
+                justify-content: flex-start;
+                width: 100%;
+            }
+            .dialog {
+                padding: 16px;
+            }
+            .dialog .cta {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 0 16px;
+            }
+            .card-actions {
+                position: static;
+                margin-top: 12px;
+                justify-content: flex-end;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-card">
+            <div class="title-wrap">
+                <div class="icon-badge">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <circle cx="12" cy="12" r="8" stroke="#079bd0" stroke-width="2"/>
+                        <path d="M9 8h6M9 12h6M9 16h6" stroke="#079bd0" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="header-title">Welcome, <span id="recep-name">—</span>!</h1>
+                    <div class="header-desc">Receptionist Dashboard</div>
+                </div>
+            </div>
+            <a class="logout-btn" href="index.html">
+                <svg viewBox="0 0 24 24" fill="none" width="18" height="18">
+                    <path d="M12 5v14M8 12h8M5 7h4M5 17h4" stroke="#1cb6e0" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                Logout
+            </a>
+        </div>
+
+        <div class="section">
+            <div class="section-title">
+                <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M6 12h12" stroke="#1b6b86" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                Register New Patient
+            </div>
+            <div class="actions" style="margin-top:10px;">
+                <a class="btn" href="#register">
+                    <svg viewBox="0 0 24 24" fill="none" width="18" height="18">
+                        <path d="M12 5v14M5 12h14" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    Register Patient
+                </a>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">
+                <svg viewBox="0 0 24 24" fill="none">
+                    <rect x="4" y="6" width="16" height="12" rx="3" stroke="#1b6b86" stroke-width="2"/>
+                </svg>
+                Registered Patients
+            </div>
+            <div class="grid" id="patients">
+                <div class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <circle cx="12" cy="8" r="3" stroke="#6b8096" stroke-width="2"/>
+                        <path d="M6 18c1.5-3 10.5-3 12 0" stroke="#6b8096" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    <div>No registered patients yet.</div>
+                    <div style="margin-top: 8px; font-size: 0.9rem;">Click "Register Patient" to add your first patient.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Manage Schedules -->
+        <div class="section">
+            <div class="section-title">
+                <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M6 12h12" stroke="#1b6b86" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                Manage Doctor Schedules
+            </div>
+            <div class="card" style="margin-top:12px;">
+                <div class="form-row">
+                    <label for="clinic-filter">Clinic</label>
+                    <select id="clinic-filter">
+                        <option value="">Select clinic</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <label for="doctor-filter">Doctor</label>
+                    <select id="doctor-filter" disabled>
+                        <option value="">Select doctor</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <label for="schedule-filter">Schedule</label>
+                    <select id="schedule-filter" disabled>
+                        <option value="">Select schedule (day • start–end)</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <label for="cancel-date">Date (cancel a specific day)</label>
+                    <input id="cancel-date" type="date" disabled />
+                    <div style="font-size:0.85rem; color:#6b7280; margin-top:6px;">Select a future date to cancel only that day for the chosen doctor.</div>
+                </div>
+                <div class="actions" style="margin-top:12px;">
+                    <button class="btn" id="cancel-schedule-btn" disabled>
+                        <svg viewBox="0 0 24 24" fill="none" width="18" height="18">
+                            <path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                        Cancel Selected Schedule
+                    </button>
+                    <button class="btn" id="cancel-day-btn" disabled style="background:#ef4444; box-shadow:0 10px 20px rgba(239,68,68,.25);">
+                        <svg viewBox="0 0 24 24" fill="none" width="18" height="18">
+                            <path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                        Cancel Only Selected Date
+                    </button>
+                    <button class="btn" id="export-affected-btn" disabled style="background:#00b4e8;">
+                        <svg viewBox="0 0 24 24" fill="none" width="18" height="18">
+                            <path d="M12 5v8m0 0l-3-3m3 3l3-3" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M20 21H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h7l3 3h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2z" stroke="#fff" stroke-width="2"/>
+                        </svg>
+                        Export Affected Patients
+                    </button>
+                </div>
+                <div class="sub" id="cancel-info" style="margin-top:10px; display:none; color:#92400e;">
+                    Cancelling a schedule will mark affected appointments as cancelled.
+                </div>
+                <div class="sub" id="affected-count" style="margin-top:8px; display:none; font-weight:700; color:#0369a1;">
+                    Affected scheduled appointments: <span id="affected-number">0</span>
+                </div>
+                <div class="sub" id="capacity-info" style="margin-top:6px; display:none; color:#1f2937;">
+                    Slots left in this schedule: <span id="capacity-left">10</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Patient Modal -->
+    <div id="register" class="modal">
+        <div class="dialog">
+            <a class="close" href="#">×</a>
+            <h3>Register New Patient</h3>
+            <div id="returning-patient-alert" style="display: none;"></div>
+            <form id="register-form">
+                <div class="form-row">
+                    <label for="patient-name">Patient Name</label>
+                    <input id="patient-name" type="text" placeholder="" required>
+                </div>
+                <div class="form-row">
+                    <label for="dob">Date of Birth</label>
+                    <input id="dob" type="date" required>
+                </div>
+                <div class="form-row">
+                    <label for="national-id">National ID</label>
+                    <input id="national-id" type="text" placeholder="" required>
+                    <div id="nid-hint" style="font-size: 0.8rem; color: #6b7280; margin-top: 4px;">Must be exactly 14 digits (required for age ≥ 16)</div>
+                </div>
+                <div class="form-row">
+                    <label for="phone">Phone Number</label>
+                    <input id="phone" type="tel" placeholder="" required>
+                    <div style="font-size: 0.8rem; color: #6b7280; margin-top: 4px;">Must start with 01(0/1/2/5) and be 11 digits</div>
+                </div>
+                <div class="form-row">
+                    <label for="age">Age</label>
+                    <input id="age" type="number" required readonly>
+                </div>
+                <div class="form-row">
+                    <label for="checkup-type">Checkup Type</label>
+                    <select id="checkup-type" required>
+                        <option value="">Select checkup type</option>
+                        <option value="Examination">Examination</option>
+                        <option value="Consultation">Consultation</option>
+                    </select>
+                </div>
+                <div class="cta">
+                    <button class="btn-primary" type="submit" id="register-submit-btn">Continue to Appointment</button>
+                    <a class="btn-link" href="#">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Patient Modal -->
+    <div id="edit-patient" class="modal">
+        <div class="dialog">
+            <a class="close" href="#">×</a>
+            <h3>Edit Patient</h3>
+            <form id="edit-patient-form">
+                <input type="hidden" id="edit-patient-id">
+                <div class="form-row">
+                    <label for="edit-patient-name">Patient Name</label>
+                    <input id="edit-patient-name" type="text" required>
+                </div>
+                <div class="form-row">
+                    <label for="edit-patient-dob">Date of Birth</label>
+                    <input id="edit-patient-dob" type="date" required>
+                </div>
+                <div class="form-row">
+                    <label for="edit-patient-nid">National ID</label>
+                    <input id="edit-patient-nid" type="text" required>
+                    <div id="edit-nid-hint" style="font-size: 0.8rem; color: #6b7280; margin-top: 4px;">Must be exactly 14 digits (required for age ≥ 16)</div>
+                </div>
+                <div class="form-row">
+                    <label for="edit-patient-phone">Phone Number</label>
+                    <input id="edit-patient-phone" type="tel" required>
+                </div>
+                <div class="form-row">
+                    <label for="edit-patient-age">Age</label>
+                    <input id="edit-patient-age" type="number" required readonly>
+                </div>
+                <div class="form-row">
+                    <label for="edit-patient-type">Checkup Type</label>
+                    <select id="edit-patient-type" required>
+                        <option value="Examination">Examination</option>
+                        <option value="Consultation">Consultation</option>
+                    </select>
+                </div>
+                <div class="cta">
+                    <button class="btn-primary" type="submit">Update Patient</button>
+                    <a class="btn-link" href="#">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/system.js"></script>
+    <script src="js/dashboards.js"></script>
+
+    <script>
+        // Additional receptionist dashboard functionality
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <div class="notification-content">
+                    <span class="notification-icon">${type === 'success' ? '✓' : type === 'error' ? '✗' : 'ℹ'}</span>
+                    <span class="notification-text">${message}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 3000);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Receptionist dashboard loaded');
+            const system = window.hospitalSystem;
+            
+            if (!system) {
+                console.error('Hospital system not found');
+                showNotification('System error: Hospital system not loaded', 'error');
+                return;
+            }
+
+            // Check authentication
+            const currentUser = system.getCurrentUser();
+            if (!currentUser || currentUser.type !== 'receptionist') {
+                window.location.href = 'receptionist-login.html';
+                return;
+            }
+            
+            // Set receptionist name
+            if (currentUser && currentUser.type === 'receptionist') {
+                document.getElementById('recep-name').textContent = currentUser.data.name;
+            }
+            
+            // Age calculation helpers
+            function computeAgeFromDob(dobStr) {
+                if (!dobStr) return '';
+                const dob = new Date(dobStr);
+                if (isNaN(dob.getTime())) return '';
+                const today = new Date();
+                let age = today.getFullYear() - dob.getFullYear();
+                const monthDiff = today.getMonth() - dob.getMonth();
+                if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) {
+                    age--;
+                }
+                return age < 0 ? '' : age;
+            }
+
+            // Age calculation for register form
+            const dobInput = document.getElementById('dob');
+            const ageInput = document.getElementById('age');
+            if (dobInput && ageInput) {
+                const updateAge = () => {
+                    const ageVal = computeAgeFromDob(dobInput.value);
+                    ageInput.value = ageVal;
+                    const requireNid = Number(ageVal) >= 16;
+                    const nidInput = document.getElementById('national-id');
+                    const nidHint = document.getElementById('nid-hint');
+                    if (nidInput) {
+                        nidInput.required = !!requireNid;
+                        nidInput.disabled = !requireNid;
+                        if (!requireNid) nidInput.value = '';
+                    } else {
+                        console.warn('national-id input not found when updating age');
+                    }
+                    if (nidHint) {
+                        nidHint.textContent = requireNid ? 'Must be exactly 14 digits (required for age ≥ 16)' : 'National ID not required for age < 16';
+                    }
+                };
+                dobInput.addEventListener('change', updateAge);
+                dobInput.addEventListener('input', updateAge);
+                // Initialize if DOB already populated
+                updateAge();
+            }
+
+            // Age calculation for edit form
+            const editDobInput = document.getElementById('edit-patient-dob');
+            const editAgeInput = document.getElementById('edit-patient-age');
+            if (editDobInput && editAgeInput) {
+                const updateEditAge = () => {
+                    const ageVal = computeAgeFromDob(editDobInput.value);
+                    editAgeInput.value = ageVal;
+                    const requireNid = Number(ageVal) >= 16;
+                    const editNidInput = document.getElementById('edit-patient-nid');
+                    const editNidHint = document.getElementById('edit-nid-hint');
+                    if (editNidInput) {
+                        editNidInput.required = !!requireNid;
+                        editNidInput.disabled = !requireNid;
+                        if (!requireNid) editNidInput.value = '';
+                    } else {
+                        console.warn('edit-patient-nid input not found when updating age');
+                    }
+                    if (editNidHint) {
+                        editNidHint.textContent = requireNid ? 'Must be exactly 14 digits (required for age ≥ 16)' : 'National ID not required for age < 16';
+                    }
+                };
+                editDobInput.addEventListener('change', updateEditAge);
+                editDobInput.addEventListener('input', updateEditAge);
+                // Initialize if DOB already populated
+                updateEditAge();
+            }
+
+            // Load patients function
+            function loadPatients() {
+                console.log('Loading patients...');
+                const patientsGrid = document.getElementById('patients');
+                const patients = system.getAllPatients();
+                
+                console.log('Patients found:', patients.length);
+                
+                if (patients.length === 0) {
+                    patientsGrid.innerHTML = `
+                        <div class="empty-state">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <circle cx="12" cy="8" r="3" stroke="#6b8096" stroke-width="2"/>
+                                <path d="M6 18c1.5-3 10.5-3 12 0" stroke="#6b8096" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                            <div>No registered patients yet.</div>
+                            <div style="margin-top: 8px; font-size: 0.9rem;">Click "Register Patient" to add your first patient.</div>
+                        </div>`;
+                    return;
+                }
+                
+                patientsGrid.innerHTML = patients.map(patient => {
+                    // Get patient's appointment status
+                    const appointments = system.getAppointmentsByPatient(patient.id);
+                    const medicalRecords = system.getMedicalRecordsByPatient(patient.id);
+                    
+                    let appointmentStatus = 'No Appointment';
+                    let statusClass = 'no-appointment';
+                    let latestAppointment = null;
+                    let appointmentDateText = '';
+                    let doctorNameText = '';
+                    let doctorSpecText = '';
+                    
+                    if (appointments.length > 0) {
+                        latestAppointment = appointments[appointments.length - 1];
+                        appointmentStatus = latestAppointment.status.charAt(0).toUpperCase() + latestAppointment.status.slice(1);
+
+                        if (latestAppointment.status === 'scheduled') {
+                            statusClass = 'scheduled';
+                        } else if (latestAppointment.status === 'completed') {
+                            statusClass = '';
+                        }
+
+                        // Enhance card with appointment meta
+                        if (latestAppointment) {
+                            if (latestAppointment.appointmentDate) {
+                                try {
+                                    appointmentDateText = new Date(latestAppointment.appointmentDate).toLocaleDateString();
+                                } catch (_) {
+                                    appointmentDateText = latestAppointment.appointmentDate;
+                                }
+                            }
+                            const doc = latestAppointment.doctor;
+                            if (doc && doc.name) {
+                                doctorNameText = doc.name;
+                                doctorSpecText = doc.specialization || latestAppointment.clinic || '';
+                            } else if (latestAppointment.clinic) {
+                                doctorSpecText = latestAppointment.clinic;
+                            }
+                        }
+                    }
+                    
+                    // Check if returning patient (has previous appointments or records)
+                    const isReturningPatient = appointments.length > 1 || medicalRecords.length > 0;
+                    if (isReturningPatient) {
+                        statusClass = 'returning';
+                        appointmentStatus = `Returning (${appointments.length} visits)`;
+                    }
+                    
+                    return `
+                    <div class="card">
+                        <div class="card-actions">
+                            <a class="icon-btn edit-btn" href="#edit-patient" onclick="window.editPatient('${patient.id}')">✏️</a>
+                            <a class="icon-btn delete-btn" href="#" onclick="window.deletePatient('${patient.id}')">🗑️</a>
+                        </div>
+                        <div class="name">${patient.name}</div>
+                        <div class="sub">ID: ${patient.nationalId}</div>
+                        <div class="sub">Phone: ${patient.phone}</div>
+                        <div class="sub">Age: ${patient.age} years</div>
+                        <div class="sub">DOB: ${patient.dateOfBirth}</div>
+                        <div class="sub">Checkup: ${patient.checkupType}</div>
+                        <div class="sub">Registered: ${new Date(patient.registrationDate).toLocaleDateString()}</div>
+                        ${latestAppointment ? `
+                        <div class="sub">Appointment Date: ${appointmentDateText || '—'}</div>
+                        <div class="sub">Doctor: ${doctorNameText ? 'Dr. ' + doctorNameText : '—'}</div>
+                        <div class="sub">Specialization: ${doctorSpecText || '—'}</div>
+                        ` : ''}
+                        <div class="status ${statusClass}">${appointmentStatus}</div>
+                    </div>
+                `;
+                }).join('');
+            }
+
+            // Check for returning patient
+            function checkReturningPatient(phone, nid) {
+                const existingByPhone = system.getPatientByPhone(phone);
+                const existingByNid = system.patients.find(p => p.nationalId === nid);
+                
+                return existingByPhone || existingByNid;
+            }
+
+            // Show returning patient information
+            function showReturningPatientInfo(existingPatient) {
+                const alertDiv = document.getElementById('returning-patient-alert');
+                const appointments = system.getAppointmentsByPatient(existingPatient.id);
+                const medicalRecords = system.getMedicalRecordsByPatient(existingPatient.id);
+                
+                let infoHtml = `
+                    <div class="returning-patient-info">
+                        <h4>
+                            <svg viewBox="0 0 24 24" fill="none" width="20" height="20">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="currentColor" stroke-width="2"/>
+                            </svg>
+                            Returning Patient Found!
+                        </h4>
+                        <p><strong>This patient is already registered in our system.</strong></p>
+                        <ul>
+                            <li><strong>Previous Visits:</strong> ${appointments.length}</li>
+                            <li><strong>Medical Records:</strong> ${medicalRecords.length}</li>
+                            <li><strong>First Registered:</strong> ${new Date(existingPatient.registrationDate).toLocaleDateString()}</li>
+                        </ul>
+                        <p style="margin-top: 10px; font-weight: 600;">The system will preserve all existing medical history and records.</p>
+                    </div>
+                `;
+                
+                alertDiv.innerHTML = infoHtml;
+                alertDiv.style.display = 'block';
+                
+                // Update button text
+                document.getElementById('register-submit-btn').textContent = 'Continue with Existing Patient';
+            }
+
+            // Register Patient - FIXED VERSION with returning patient support
+            const registerForm = document.getElementById('register-form');
+            if (registerForm) {
+                registerForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    console.log('Processing patient registration...');
+                    
+                    const name = document.getElementById('patient-name').value;
+                    const dob = document.getElementById('dob').value;
+                    const nid = document.getElementById('national-id').value;
+                    const phone = document.getElementById('phone').value;
+                    const age = document.getElementById('age').value;
+                    const checkupType = document.getElementById('checkup-type').value;
+                    
+                    console.log('Patient data:', { name, phone, nid, dob, age, checkupType });
+                    
+                    try {
+                        // Check if this is a returning patient
+                        const retPatient = checkReturningPatient(phone, nid);
+                        // Cross-role duplicate checks
+                        if (!retPatient) {
+                            if (system.phoneExists && system.phoneExists(phone)) {
+                                showNotification('This phone number is already used by another user.', 'error');
+                                return;
+                            }
+                            const dupNid = system.patients.find(p => p.nationalId === nid);
+                            if (dupNid) {
+                                showNotification('This Egyptian National ID already exists.', 'error');
+                                return;
+                            }
+                        }
+                        
+                        let patient;
+                        if (retPatient) {
+                            // Update existing patient information if needed
+                            console.log('Updating existing patient:', retPatient.name);
+                            patient = retPatient;
+                            
+                            // Update patient details if they changed
+                            if (name !== patient.name || dob !== patient.dateOfBirth || age !== patient.age.toString() || checkupType !== patient.checkupType) {
+                                const updateData = {
+                                    name: name,
+                                    dateOfBirth: dob,
+                                    age: parseInt(age),
+                                    checkupType: checkupType
+                                };
+                                system.updatePatient(patient.id, updateData);
+                                console.log('Updated patient information');
+                            }
+                            
+                            showNotification(`Welcome back ${patient.name}! Continuing with existing patient record.`, 'info');
+                        } else {
+                            // Register new patient
+                            patient = system.registerPatient(name, phone, nid, dob, age, checkupType);
+                            if (patient) {
+                                showNotification('New patient registered successfully!', 'success');
+                                console.log('New patient registered:', patient);
+                            }
+                        }
+                        
+                        if (patient) {
+                            // Clear all form fields
+                            registerForm.reset();
+                            if (ageInput) ageInput.value = '';
+                            
+                            // Hide returning patient alert
+                            document.getElementById('returning-patient-alert').style.display = 'none';
+                            document.getElementById('register-submit-btn').textContent = 'Continue to Appointment';
+                            
+                            // Redirect to select clinic
+                            const params = new URLSearchParams({
+                                patientId: patient.id,
+                                patientName: patient.name,
+                                checkupType: patient.checkupType,
+                                dob: patient.dateOfBirth,
+                                age: patient.age
+                            });
+                            window.location.href = `select-clinic.html?${params.toString()}`;
+                        }
+                    } catch (error) {
+                        console.error('Error processing patient:', error);
+                    }
+                });
+            }
+
+            // Real-time check for returning patients
+            const phoneInput = document.getElementById('phone');
+            const nidInput = document.getElementById('national-id');
+            
+            if (phoneInput && nidInput) {
+                phoneInput.addEventListener('blur', checkForReturningPatient);
+                nidInput.addEventListener('blur', checkForReturningPatient);
+            }
+            
+            function checkForReturningPatient() {
+                const phone = phoneInput.value;
+                const nid = nidInput.value;
+                
+                if (phone && nid) {
+                    const retPatient = checkReturningPatient(phone, nid);
+                    if (retPatient) {
+                        showReturningPatientInfo(retPatient);
+                    } else {
+                        document.getElementById('returning-patient-alert').style.display = 'none';
+                        document.getElementById('register-submit-btn').textContent = 'Continue to Appointment';
+                    }
+                }
+            }
+
+            // Edit Patient - FIXED VERSION
+            const editForm = document.getElementById('edit-patient-form');
+            if (editForm) {
+                editForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    console.log('Updating patient...');
+                    
+                    const patientId = document.getElementById('edit-patient-id').value;
+                    const name = document.getElementById('edit-patient-name').value;
+                    const nid = document.getElementById('edit-patient-nid').value;
+                    const phone = document.getElementById('edit-patient-phone').value;
+                    const dob = document.getElementById('edit-patient-dob').value;
+                    const age = document.getElementById('edit-patient-age').value;
+                    const type = document.getElementById('edit-patient-type').value;
+                    
+                    console.log('Update data:', { patientId, name, nid, phone, dob, age, type });
+                    
+                    try {
+                        // Get the current patient to preserve registration date
+                        const currentPatient = system.getPatientById(patientId);
+                        if (!currentPatient) {
+                            showNotification('Patient not found!', 'error');
+                            return;
+                        }
+                        
+                        // Cross-role phone duplication (exclude current patient)
+                        if (phone !== currentPatient.phone) {
+                            const phoneTakenByOthers = (system.phoneExists && system.phoneExists(phone)) && (system.getPatientByPhone(phone)?.id !== patientId);
+                            if (phoneTakenByOthers) {
+                                showNotification('This phone number is already used by another user.', 'error');
+                                return;
+                            }
+                        }
+                        
+                        // National ID duplication among patients (exclude current)
+                        if (nid !== currentPatient.nationalId) {
+                            const existingPatientByNid = system.patients.find(p => p.nationalId === nid && p.id !== patientId);
+                            if (existingPatientByNid) {
+                                showNotification('Another patient with this National ID already exists!', 'error');
+                                return;
+                            }
+                        }
+                        
+                        const success = system.updatePatient(patientId, {
+                            name,
+                            nationalId: nid,
+                            phone,
+                            dateOfBirth: dob,
+                            age: parseInt(age),
+                            checkupType: type
+                        });
+                        
+                        if (success) {
+                            showNotification('Patient updated successfully!', 'success');
+                            console.log('Patient updated successfully');
+                            
+                            // Close modal and reload patients
+                            closeModal();
+                            setTimeout(() => {
+                                loadPatients();
+                            }, 500);
+                        } else {
+                            showNotification('Failed to update patient', 'error');
+                        }
+                    } catch (error) {
+                        console.error('Error updating patient:', error);
+                    }
+                });
+            }
+
+            // Global functions for patient actions
+            window.editPatient = function(patientId) {
+                console.log('Editing patient:', patientId);
+                const patient = system.getPatientById(patientId);
+                if (patient) {
+                    document.getElementById('edit-patient-id').value = patientId;
+                    document.getElementById('edit-patient-name').value = patient.name || '';
+                    document.getElementById('edit-patient-nid').value = patient.nationalId || '';
+                    document.getElementById('edit-patient-phone').value = patient.phone || '';
+                    document.getElementById('edit-patient-dob').value = patient.dateOfBirth || '';
+                    const computedAge = computeAgeFromDob(patient.dateOfBirth);
+                    document.getElementById('edit-patient-age').value = computedAge || patient.age || '';
+                    const requireNid = Number(computedAge || patient.age || 0) >= 16;
+                    const editNidInput = document.getElementById('edit-patient-nid');
+                    const editNidHint = document.getElementById('edit-nid-hint');
+                    if (editNidInput) {
+                        editNidInput.required = !!requireNid;
+                        editNidInput.disabled = !requireNid;
+                    }
+                    if (editNidHint) {
+                        editNidHint.textContent = requireNid ? 'Must be exactly 14 digits (required for age ≥ 16)' : 'National ID not required for age < 16';
+                    }
+                    document.getElementById('edit-patient-type').value = patient.checkupType || 'Examination';
+                    console.log('Patient data loaded for editing:', patient);
+                } else {
+                    console.error('Patient not found for editing:', patientId);
+                    showNotification('Patient not found', 'error');
+                }
+            };
+
+            window.deletePatient = function(patientId) {
+                console.log('Deleting patient:', patientId);
+                if (confirm('Are you sure you want to delete this patient? This will also delete all their appointments and medical records. This action cannot be undone.')) {
+                    try {
+                        const success = system.deletePatient(patientId);
+                        if (success) {
+                            showNotification('Patient deleted successfully!', 'success');
+                            console.log('Patient deleted successfully');
+                            loadPatients();
+                        } else {
+                            showNotification('Failed to delete patient', 'error');
+                        }
+                    } catch (error) {
+                        console.error('Error deleting patient:', error);
+                        showNotification('Error deleting patient', 'error');
+                    }
+                }
+            };
+
+            // Modal management
+            function closeModal() {
+                window.location.hash = '';
+                // Force close by removing the target
+                history.pushState('', document.title, window.location.pathname + window.location.search);
+            }
+
+            // Clear form fields when modal is closed
+            const closeButtons = document.querySelectorAll('.close, .btn-link');
+            closeButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    if (registerForm) {
+                        registerForm.reset();
+                        if (ageInput) ageInput.value = '';
+                        document.getElementById('returning-patient-alert').style.display = 'none';
+                        document.getElementById('register-submit-btn').textContent = 'Continue to Appointment';
+                    }
+                    if (editForm) editForm.reset();
+                    if (editAgeInput) editAgeInput.value = '';
+                });
+            });
+
+            // Clear form when clicking "Register Patient" button to open modal
+            const registerBtn = document.querySelector('a[href="#register"]');
+            if (registerBtn) {
+                registerBtn.addEventListener('click', function() {
+                    if (registerForm) {
+                        registerForm.reset();
+                        if (ageInput) ageInput.value = '';
+                        document.getElementById('returning-patient-alert').style.display = 'none';
+                        document.getElementById('register-submit-btn').textContent = 'Continue to Appointment';
+                    }
+                });
+            }
+
+            // Initial load
+            loadPatients();
+
+            // Populate clinic filter from doctors' specializations
+            const clinicSelect = document.getElementById('clinic-filter');
+            const doctorSelect = document.getElementById('doctor-filter');
+            const scheduleSelect = document.getElementById('schedule-filter');
+            const cancelBtn = document.getElementById('cancel-schedule-btn');
+            const cancelInfo = document.getElementById('cancel-info');
+            const affectedCount = document.getElementById('affected-count');
+            const affectedNumber = document.getElementById('affected-number');
+            const exportBtn = document.getElementById('export-affected-btn');
+            const cancelDateInput = document.getElementById('cancel-date');
+            const cancelDayBtn = document.getElementById('cancel-day-btn');
+
+            function resetDoctorAndSchedule() {
+                doctorSelect.innerHTML = '<option value="">Select doctor</option>';
+                scheduleSelect.innerHTML = '<option value="">Select schedule (day • start–end)</option>';
+                doctorSelect.disabled = true;
+                scheduleSelect.disabled = true;
+                cancelBtn.disabled = true;
+                cancelInfo.style.display = 'none';
+                affectedCount.style.display = 'none';
+                exportBtn.disabled = true;
+            }
+
+            function populateClinics() {
+                const clinics = Array.from(new Set(system.getAllDoctors().map(d => d.specialization))).sort();
+                clinicSelect.innerHTML = '<option value="">Select clinic</option>' + clinics.map(c => `<option value="${c}">${c}</option>`).join('');
+            }
+
+            function populateDoctors(clinic) {
+                const doctors = system.getDoctorsByClinic(clinic);
+                doctorSelect.innerHTML = '<option value="">Select doctor</option>' + doctors.map(d => `<option value="${d.id}">${d.name}</option>`).join('');
+                doctorSelect.disabled = doctors.length === 0;
+            }
+
+            function populateSchedules(doctorId) {
+                const doctor = system.getDoctorById(doctorId);
+                const slots = doctor ? doctor.availableSlots : [];
+                scheduleSelect.innerHTML = '<option value="">Select schedule (day • start–end)</option>' + slots.map(s => {
+                    const key = `${s.day}|${s.startTime}|${s.endTime}`;
+                    const count = system.getAppointmentCountForSchedule(doctorId, s.day, s.startTime, s.endTime);
+                    const full = count >= 10;
+                    return `<option value="${key}" ${full ? 'disabled' : ''}>${s.day} • ${s.startTime}–${s.endTime} (Patients: ${count}/10${full ? ' • FULL' : ''})</option>`;
+                }).join('');
+                scheduleSelect.disabled = slots.length === 0;
+                cancelDateInput.disabled = false;
+                cancelDayBtn.disabled = true;
+            }
+
+            clinicSelect.addEventListener('change', () => {
+                const clinic = clinicSelect.value;
+                resetDoctorAndSchedule();
+                if (clinic) {
+                    populateDoctors(clinic);
+                }
+            });
+
+            doctorSelect.addEventListener('change', () => {
+                const doctorId = doctorSelect.value;
+                scheduleSelect.innerHTML = '<option value="">Select schedule (day • start–end)</option>';
+                scheduleSelect.disabled = true;
+                cancelBtn.disabled = true;
+                cancelInfo.style.display = 'none';
+                affectedCount.style.display = 'none';
+                exportBtn.disabled = true;
+                // Reset and set min date to today
+                const today = new Date();
+                const yyyy = today.getFullYear();
+                const mm = String(today.getMonth() + 1).padStart(2, '0');
+                const dd = String(today.getDate()).padStart(2, '0');
+                cancelDateInput.min = `${yyyy}-${mm}-${dd}`;
+                cancelDateInput.value = '';
+                cancelDateInput.disabled = true;
+                cancelDayBtn.disabled = true;
+                if (doctorId) {
+                    populateSchedules(doctorId);
+                }
+            });
+
+            scheduleSelect.addEventListener('change', () => {
+                const enabled = !!scheduleSelect.value && !!doctorSelect.value;
+                cancelBtn.disabled = !enabled;
+                exportBtn.disabled = !enabled;
+                cancelInfo.style.display = enabled ? 'block' : 'none';
+                if (enabled) {
+                    // Warn if selected option was full (should be disabled, but double-check)
+                    const selectedOption = scheduleSelect.options[scheduleSelect.selectedIndex];
+                    if (selectedOption && selectedOption.disabled) {
+                        showNotification('This schedule is full (10 patients). Choose another slot.', 'warning');
+                        scheduleSelect.value = '';
+                        cancelBtn.disabled = true;
+                        exportBtn.disabled = true;
+                        cancelInfo.style.display = 'none';
+                        affectedCount.style.display = 'none';
+                        affectedNumber.textContent = '0';
+                        return;
+                    }
+                    const [day, startTime, endTime] = scheduleSelect.value.split('|');
+                    const doctorId = doctorSelect.value;
+                    const affected = system.getAppointmentsByDoctor(doctorId).filter(a => a.status === 'scheduled' && a.schedule && a.schedule.day === day && a.schedule.startTime === startTime && a.schedule.endTime === endTime);
+                    affectedNumber.textContent = affected.length;
+                    affectedCount.style.display = 'block';
+                    // Show remaining capacity
+                    const capacityLeft = Math.max(0, 10 - (system.getAppointmentCountForSchedule(doctorId, day, startTime, endTime) || 0));
+                    document.getElementById('capacity-left').textContent = capacityLeft;
+                    document.getElementById('capacity-info').style.display = 'block';
+                    window._affectedAppointmentsCache = affected;
+                    // Preselect next matching cancel date and enable input
+                    cancelDateInput.disabled = false;
+                    const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+                    const start = new Date();
+                    let cursor = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+                    for (let i = 0; i < 14; i++) {
+                        if (days[cursor.getDay()] === day) {
+                            const y = cursor.getFullYear();
+                            const m = String(cursor.getMonth() + 1).padStart(2, '0');
+                            const d = String(cursor.getDate()).padStart(2, '0');
+                            cancelDateInput.value = `${y}-${m}-${d}`;
+                            break;
+                        }
+                        cursor.setDate(cursor.getDate() + 1);
+                    }
+                    // Auto-correct if user picks mismatched weekday
+                    cancelDateInput.onchange = function() {
+                        if (!cancelDateInput.value) return;
+                        const chosen = new Date(cancelDateInput.value);
+                        const chosenDow = days[chosen.getDay()];
+                        if (chosenDow !== day) {
+                            alert(`Selected date is a ${chosenDow}, but schedule is ${day}. We'll adjust to the next ${day}.`);
+                            let fix = new Date(chosen);
+                            for (let i = 0; i < 14; i++) {
+                                if (days[fix.getDay()] === day) {
+                                    const y = fix.getFullYear();
+                                    const m = String(fix.getMonth() + 1).padStart(2, '0');
+                                    const d = String(fix.getDate()).padStart(2, '0');
+                                    cancelDateInput.value = `${y}-${m}-${d}`;
+                                    break;
+                                }
+                                fix.setDate(fix.getDate() + 1);
+                            }
+                        }
+                    };
+                } else {
+                    affectedCount.style.display = 'none';
+                    affectedNumber.textContent = '0';
+                    document.getElementById('capacity-info').style.display = 'none';
+                    document.getElementById('capacity-left').textContent = '10';
+                    window._affectedAppointmentsCache = [];
+                }
+            });
+
+            // Enable cancel-day only when a valid date is chosen
+            cancelDateInput.addEventListener('change', () => {
+                cancelDayBtn.disabled = !(cancelDateInput.value && doctorSelect.value);
+            });
+
+            cancelBtn.addEventListener('click', () => {
+                const doctorId = doctorSelect.value;
+                const val = scheduleSelect.value;
+                if (!doctorId || !val) return;
+                const [day, startTime, endTime] = val.split('|');
+                if (!confirm(`Are you sure you want to cancel ${day} • ${startTime}–${endTime} for this doctor? All scheduled appointments in this slot will be marked cancelled.`)) {
+                    return;
+                }
+                const result = system.cancelDoctorSchedule(doctorId, { day, startTime, endTime });
+                if (result.success) {
+                    showNotification(`Schedule cancelled. Affected appointments: ${result.affected}`, 'warning');
+                    // Refresh schedules and patient list
+                    populateSchedules(doctorId);
+                    loadPatients();
+                    affectedCount.style.display = 'none';
+                    affectedNumber.textContent = '0';
+                    exportBtn.disabled = true;
+                } else {
+                    showNotification('Failed to cancel schedule', 'error');
+                }
+            });
+
+            // Cancel only the selected calendar date
+            cancelDayBtn.addEventListener('click', () => {
+                const doctorId = doctorSelect.value;
+                const dateStr = cancelDateInput.value;
+                if (!doctorId || !dateStr) return;
+                if (!confirm(`Cancel all scheduled appointments for this doctor on ${dateStr}?`)) return;
+                const result = system.cancelDoctorDay(doctorId, dateStr);
+                if (result.success) {
+                    showNotification(`Cancelled ${result.affected} appointment(s) on ${dateStr}`, 'warning');
+                    loadPatients();
+                } else {
+                    showNotification(result.message || 'Failed to cancel day', 'error');
+                }
+            });
+
+            // Export affected patients CSV
+            exportBtn.addEventListener('click', () => {
+                const affected = window._affectedAppointmentsCache || [];
+                if (!affected.length) return;
+                const rows = ['Patient Name,Patient Phone,Patient ID,Doctor,Clinic,Day,Start,End,Appointment ID'];
+                affected.forEach(a => {
+                    const p = a.patient || {};
+                    const d = a.doctor || {};
+                    const s = a.schedule || {};
+                    const line = [
+                        (p.name||'').replace(/,/g,' '),
+                        (p.phone||'').replace(/,/g,' '),
+                        (p.id||'').replace(/,/g,' '),
+                        (d.name||'').replace(/,/g,' '),
+                        (a.clinic||'').replace(/,/g,' '),
+                        (s.day||'').replace(/,/g,' '),
+                        (s.startTime||'').replace(/,/g,' '),
+                        (s.endTime||'').replace(/,/g,' '),
+                        (a.id||'').replace(/,/g,' ')
+                    ].join(',');
+                    rows.push(line);
+                });
+                const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'affected-patients.csv';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            });
+
+            populateClinics();
+        });
+    </script>
+</body>
+</html>
